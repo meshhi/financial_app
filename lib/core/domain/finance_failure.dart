@@ -1,0 +1,24 @@
+sealed class FinanceFailure {
+  const FinanceFailure(this.message);
+
+  final String message;
+
+  @override
+  String toString() => '$runtimeType: $message';
+}
+
+class ValidationFailure extends FinanceFailure {
+  const ValidationFailure(super.message);
+}
+
+class CurrencyMismatchFailure extends FinanceFailure {
+  const CurrencyMismatchFailure(super.message);
+}
+
+class InvariantFailure extends FinanceFailure {
+  const InvariantFailure(super.message);
+}
+
+class NotFoundFailure extends FinanceFailure {
+  const NotFoundFailure(super.message);
+}

@@ -1,0 +1,58 @@
+import 'package:finance_app/features/accounts/accounts.dart';
+import 'package:finance_app/features/currencies/currencies.dart';
+import 'package:flutter_riverpod/flutter_riverpod.dart';
+import 'package:go_router/go_router.dart';
+import 'package:material_ui/material_ui.dart';
+
+import '../../../core/domain/account_role.dart';
+import '../../../shared/formatters/money_formatter.dart';
+
+class AccountsScreen extends ConsumerWidget {
+  const AccountsScreen({super.key});
+
+  @override
+  Widget build(BuildContext context, WidgetRef ref) {
+    final balancesAsync = ref.watch(accountBalancesProvider);
+    final currencies = ref.watch(currenciesProvider);
+
+    return Scaffold(
+      appBar: AppBar(title: const Text('Счета')),
+      floatingActionButton: FloatingActionButton(
+        onPressed: () => context.go('/accounts/new'),
+        child: const Icon(Icons.add),
+      ),
+      body: balancesAsync.when(
+        loading: () => const Center(child: CircularProgressIndicator()),
+        error: (error, stack) => Center(child: Text('Ошибка: $error')),
+        data: (balances) {
+          if (balances.isEmpty) {
+            return const Center(
+              child: Text('Пока нет счетов. Добавьте первый счет.'),
+            );
+          }
+          return ListView.separated(
+            itemCount: balances.length,
+            separatorBuilder: (_, _) => const Divider(height: 1),
+            itemBuilder: (context, index) {
+              final item = balances[index];
+              final digits = digitsFor(currencies, item.account.currencyCode);
+              return ListTile(
+                title: Text(item.account.name),
+                subtitle: Text(item.account.type.label),
+                trailing: Text(
+                  formatMinor(
+                    item.balanceMinor,
+                    item.account.currencyCode,
+                    digits,
+                  ),
+                  style: Theme.of(context).textTheme.titleMedium,
+                ),
+                onTap: () => context.go('/accounts/${item.account.id}'),
+              );
+            },
+          );
+        },
+      ),
+    );
+  }
+}
