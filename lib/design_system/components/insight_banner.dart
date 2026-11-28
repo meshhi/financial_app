@@ -29,9 +29,7 @@ class AppInsightBanner extends StatelessWidget {
         vertical: AppSpacing.md,
       ),
       decoration: BoxDecoration(
-        gradient: const LinearGradient(
-          colors: [Color(0xFF18141F), Color(0xFF0E0C12)],
-        ),
+        gradient: LinearGradient(colors: [colors.blackSurface, colors.scrim]),
         borderRadius: AppRadii.fullBorder,
         boxShadow: [
           BoxShadow(
@@ -63,7 +61,7 @@ class AppInsightBanner extends StatelessWidget {
               maxLines: 2,
               overflow: TextOverflow.ellipsis,
               style: AppTypography.label.copyWith(
-                color: Colors.white,
+                color: colors.onPrimary,
                 fontWeight: FontWeight.w500,
               ),
             ),
@@ -72,7 +70,7 @@ class AppInsightBanner extends StatelessWidget {
             TextButton(
               onPressed: onAction,
               style: TextButton.styleFrom(
-                foregroundColor: Colors.white70,
+                foregroundColor: colors.onPrimary.withValues(alpha: 0.72),
                 padding: const EdgeInsets.symmetric(horizontal: AppSpacing.sm),
                 minimumSize: const Size(0, 40),
               ),

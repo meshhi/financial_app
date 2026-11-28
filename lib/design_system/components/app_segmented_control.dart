@@ -2,6 +2,7 @@ import 'package:material_ui/material_ui.dart';
 
 import '../tokens/app_colors.dart';
 import '../tokens/app_radii.dart';
+import '../tokens/app_shadows.dart';
 import '../tokens/app_spacing.dart';
 import '../tokens/app_typography.dart';
 
@@ -54,17 +55,7 @@ class AppSegmentedControl<T> extends StatelessWidget {
                   decoration: BoxDecoration(
                     color: isSelected ? colors.surface : Colors.transparent,
                     borderRadius: AppRadii.fullBorder,
-                    boxShadow: isSelected
-                        ? [
-                            BoxShadow(
-                              color: Colors.black.withValues(
-                                alpha: colors.isDark ? 0.24 : 0.06,
-                              ),
-                              blurRadius: 10,
-                              offset: const Offset(0, 3),
-                            ),
-                          ]
-                        : null,
+                    boxShadow: isSelected ? AppShadows.segment(colors) : null,
                   ),
                   alignment: Alignment.center,
                   child: Text(

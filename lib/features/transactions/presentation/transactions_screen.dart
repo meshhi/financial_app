@@ -1,3 +1,4 @@
+import 'package:finance_app/design_system/design_system.dart';
 import 'package:finance_app/features/accounts/accounts.dart';
 import 'package:finance_app/features/currencies/currencies.dart';
 import 'package:finance_app/features/transactions/transactions.dart';
@@ -6,9 +7,10 @@ import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:go_router/go_router.dart';
 import 'package:material_ui/material_ui.dart';
 
+import '../../../core/domain/transaction_kind.dart';
 import '../../../shared/formatters/money_formatter.dart';
-import '../../../shared/localization/error_labels.dart';
 import '../../../shared/localization/app_labels.dart';
+import '../../../shared/localization/error_labels.dart';
 
 class TransactionsScreen extends ConsumerWidget {
   const TransactionsScreen({super.key});
@@ -20,58 +22,119 @@ class TransactionsScreen extends ConsumerWidget {
     final accounts = ref.watch(accountBalancesProvider);
     final l10n = AppLocalizations.of(context);
 
-    return Scaffold(
+    void openNew() => context.go('/transactions/new?kind=expense');
+
+    return AppScaffold(
       appBar: AppBar(title: Text(l10n.transactionsTitle)),
-      floatingActionButton: FloatingActionButton(
-        onPressed: () => context.go('/transactions/new?kind=expense'),
-        child: const Icon(Icons.add),
-      ),
+      floatingActionButton: FloatingAddButton(onPressed: openNew),
       body: transactions.when(
-        loading: () => const Center(child: CircularProgressIndicator()),
-        error: (error, stack) =>
-            Center(child: Text(localizedError(error, l10n))),
-        data: (records) {
-          if (records.isEmpty) {
-            return Center(child: Text(l10n.transactionsEmpty));
-          }
-          final accountNames = {
-            for (final item in accounts.value ?? const [])
-              item.account.id: item.account.name,
-          };
-          return ListView.separated(
-            itemCount: records.length,
-            separatorBuilder: (_, _) => const Divider(height: 1),
-            itemBuilder: (context, index) {
-              final record = records[index];
-              final posting = record.postings.firstOrNull;
-              final digits = posting == null
-                  ? 2
-                  : digitsFor(currencies, posting.currencyCode);
-              final amount = posting == null
-                  ? ''
-                  : formatMinor(
-                      posting.amountMinor,
-                      posting.currencyCode,
-                      digits,
-                      locale: l10n.localeName,
-                    );
-              final accountName = posting == null
-                  ? ''
-                  : accountNames[posting.accountId] ?? '';
-              return ListTile(
-                title: Text(l10n.transactionKind(record.kind)),
-                subtitle: Text(
-                  [
-                    accountName,
-                    record.note,
-                  ].whereType<String>().where((s) => s.isNotEmpty).join(' · '),
+        loading: () => const AppConstrainedListView(
+          children: [_TransactionSkeleton(), _TransactionSkeleton()],
+        ),
+        error: (error, stack) => AppConstrainedListView(
+          children: [
+            AppInlineError(
+              message: l10n.transactionsLoadError,
+              details: localizedError(error, l10n),
+              onRetry: () => ref.invalidate(transactionsProvider),
+            ),
+          ],
+        ),
+        data: (records) => AppConstrainedListView(
+          children: [
+            if (records.isEmpty)
+              AppEmptyState(
+                icon: Icons.receipt_long_outlined,
+                title: l10n.transactionsEmpty,
+                message: l10n.homeTransactionsEmptyMessage,
+                actionLabel: l10n.commonAddTransaction,
+                onAction: openNew,
+              )
+            else
+              for (final record in records) ...[
+                _transactionTile(
+                  context,
+                  record,
+                  accounts.value ?? const [],
+                  currencies,
+                  l10n,
                 ),
-                trailing: Text(amount),
-                onTap: () => context.go('/transactions/${record.id}/edit'),
-              );
-            },
-          );
-        },
+                const SizedBox(height: AppSpacing.xs),
+              ],
+          ],
+        ),
+      ),
+    );
+  }
+
+  Widget _transactionTile(
+    BuildContext context,
+    TransactionRecord record,
+    List<AccountBalance> accounts,
+    AsyncValue<List<Currency>> currencies,
+    AppLocalizations l10n,
+  ) {
+    final colors = context.appColors;
+    final posting = record.postings.firstOrNull;
+    final kind = record.kind;
+    final digits = posting == null
+        ? 2
+        : digitsFor(currencies, posting.currencyCode);
+    final amount = posting == null
+        ? l10n.commonEmptyValue
+        : '$_prefixFor(kind)${formatMinor(posting.amountMinor, posting.currencyCode, digits, locale: l10n.localeName)}';
+    final accountNames = {
+      for (final item in accounts) item.account.id: item.account.name,
+    };
+    final subtitleParts = <String>[
+      if (posting != null) accountNames[posting.accountId] ?? '',
+      record.note ?? '',
+    ].where((value) => value.isNotEmpty).toList();
+
+    return TransactionListItem(
+      title: l10n.transactionKind(kind),
+      subtitle: subtitleParts.join(' · '),
+      icon: switch (kind) {
+        TransactionKind.income => Icons.south_west_rounded,
+        TransactionKind.expense => Icons.north_east_rounded,
+        TransactionKind.transfer => Icons.swap_horiz_rounded,
+      },
+      accentColor: switch (kind) {
+        TransactionKind.income => colors.income,
+        TransactionKind.expense => colors.expense,
+        TransactionKind.transfer => colors.primary,
+      },
+      amount: amount,
+      amountColor: switch (kind) {
+        TransactionKind.income => colors.incomeText,
+        TransactionKind.expense => colors.expenseText,
+        TransactionKind.transfer => colors.textSecondary,
+      },
+      onTap: () => context.go('/transactions/${record.id}/edit'),
+    );
+  }
+
+  String _prefixFor(TransactionKind kind) => switch (kind) {
+    TransactionKind.income => '+',
+    TransactionKind.expense => '−',
+    TransactionKind.transfer => '',
+  };
+}
+
+class _TransactionSkeleton extends StatelessWidget {
+  const _TransactionSkeleton();
+
+  @override
+  Widget build(BuildContext context) {
+    return AppCard(
+      child: Row(
+        children: const [
+          AppSkeleton(width: 40, height: 40, radius: AppRadii.small),
+          SizedBox(width: AppSpacing.md),
+          Expanded(child: AppSkeleton(height: 14)),
+          SizedBox(width: AppSpacing.md),
+          AppSkeleton(width: 80, height: 14),
+        ],
       ),
     );
   }

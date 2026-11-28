@@ -3,6 +3,7 @@ import 'package:material_ui/material_ui.dart';
 import '../../l10n/app_localizations.dart';
 import '../tokens/app_colors.dart';
 import '../tokens/app_radii.dart';
+import '../tokens/app_shadows.dart';
 import '../tokens/app_typography.dart';
 
 class AppPrimaryButton extends StatelessWidget {
@@ -215,13 +216,7 @@ class AppGradientCircleButton extends StatelessWidget {
             end: Alignment.bottomRight,
             colors: [colors.primaryLight, colors.primary, colors.primaryDeep],
           ),
-          boxShadow: [
-            BoxShadow(
-              color: colors.primary.withValues(alpha: 0.45),
-              blurRadius: 22,
-              offset: const Offset(0, 8),
-            ),
-          ],
+          boxShadow: AppShadows.purpleGlow(colors),
         ),
         child: Material(
           color: Colors.transparent,

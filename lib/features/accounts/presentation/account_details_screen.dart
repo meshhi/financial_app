@@ -1,3 +1,4 @@
+import 'package:finance_app/design_system/design_system.dart';
 import 'package:finance_app/features/accounts/accounts.dart';
 import 'package:finance_app/features/currencies/currencies.dart';
 import 'package:finance_app/features/transactions/transactions.dart';
@@ -7,9 +8,11 @@ import 'package:go_router/go_router.dart';
 import 'package:material_ui/material_ui.dart';
 
 import '../../../core/domain/posting_effect.dart';
+import '../../../core/domain/transaction_kind.dart';
 import '../../../shared/formatters/money_formatter.dart';
-import '../../../shared/localization/error_labels.dart';
 import '../../../shared/localization/app_labels.dart';
+import '../../../shared/localization/error_labels.dart';
+import '../../../shared/ui/account_presentation.dart';
 
 class AccountDetailsScreen extends ConsumerWidget {
   const AccountDetailsScreen({super.key, required this.accountId});
@@ -23,100 +26,178 @@ class AccountDetailsScreen extends ConsumerWidget {
     final currencies = ref.watch(currenciesProvider);
     final l10n = AppLocalizations.of(context);
 
-    return Scaffold(
+    return AppScaffold(
       appBar: AppBar(
         title: Text(l10n.accountDetailsTitle),
         actions: [
-          IconButton(
+          AppIconButton(
+            icon: Icons.edit_outlined,
+            tooltip: l10n.accountEditTitle,
             onPressed: () => context.go('/accounts/$accountId/edit'),
-            icon: const Icon(Icons.edit),
           ),
         ],
       ),
       body: balances.when(
-        loading: () => const Center(child: CircularProgressIndicator()),
-        error: (error, stack) =>
-            Center(child: Text(localizedError(error, l10n))),
+        loading: () => const AppConstrainedListView(
+          children: [AppCard(child: AppSkeleton(height: 14))],
+        ),
+        error: (error, stack) => AppConstrainedListView(
+          children: [
+            AppInlineError(
+              message: l10n.accountsLoadError,
+              details: localizedError(error, l10n),
+              onRetry: () => ref.invalidate(accountBalancesProvider),
+            ),
+          ],
+        ),
         data: (items) {
           final item = items
               .where((element) => element.account.id == accountId)
               .firstOrNull;
           if (item == null) {
-            return Center(child: Text(l10n.accountNotFound));
+            return AppConstrainedListView(
+              children: [
+                AppEmptyState(
+                  icon: Icons.account_balance_wallet_outlined,
+                  title: l10n.accountNotFound,
+                  message: l10n.accountsEmptyMessage,
+                ),
+              ],
+            );
           }
-          final digits = digitsFor(currencies, item.account.currencyCode);
-          return ListView(
-            padding: const EdgeInsets.all(16),
+
+          return AppConstrainedListView(
             children: [
-              Card(
-                child: Padding(
-                  padding: const EdgeInsets.all(16),
-                  child: Column(
-                    crossAxisAlignment: CrossAxisAlignment.start,
-                    children: [
-                      Text(
-                        item.account.name,
-                        style: Theme.of(context).textTheme.headlineSmall,
+              AppCard(
+                child: Row(
+                  children: [
+                    AppIconContainer(
+                      icon: accountIcon(item.account.type),
+                      color: accountColor(context.appColors, item.account.type),
+                    ),
+                    const SizedBox(width: AppSpacing.md),
+                    Expanded(
+                      child: Column(
+                        crossAxisAlignment: CrossAxisAlignment.start,
+                        children: [
+                          Text(
+                            item.account.name,
+                            maxLines: 1,
+                            overflow: TextOverflow.ellipsis,
+                            style: AppTypography.sectionTitle.copyWith(
+                              color: context.appColors.textPrimary,
+                            ),
+                          ),
+                          const SizedBox(height: 2),
+                          Text(
+                            l10n.accountType(item.account.type),
+                            style: AppTypography.caption.copyWith(
+                              color: context.appColors.textSecondary,
+                            ),
+                          ),
+                        ],
                       ),
-                      const SizedBox(height: 8),
-                      Text(l10n.accountType(item.account.type)),
-                      const SizedBox(height: 16),
-                      Text(
-                        formatMinor(
-                          item.balanceMinor,
-                          item.account.currencyCode,
-                          digits,
-                          locale: l10n.localeName,
-                        ),
-                        style: Theme.of(context).textTheme.headlineMedium,
-                      ),
-                    ],
-                  ),
+                    ),
+                  ],
                 ),
               ),
-              const SizedBox(height: 16),
-              Text(
-                l10n.transactionsTitle,
-                style: Theme.of(context).textTheme.titleLarge,
-              ),
-              const SizedBox(height: 8),
-              transactions.when(
-                loading: () => const Center(child: CircularProgressIndicator()),
-                error: (error, stack) => Text(localizedError(error, l10n)),
-                data: (records) {
-                  final related = records.where(
-                    (record) => record.postings.any(
-                      (posting) => posting.accountId == accountId,
+              const SizedBox(height: AppSpacing.sm),
+              AppCard(
+                child: Column(
+                  crossAxisAlignment: CrossAxisAlignment.stretch,
+                  children: [
+                    Text(
+                      l10n.homeCurrentBalance,
+                      style: AppTypography.caption.copyWith(
+                        color: context.appColors.textSecondary,
+                      ),
                     ),
-                  );
-                  if (related.isEmpty) {
-                    return Text(l10n.transactionsEmpty);
-                  }
-                  return Column(
-                    children: related.map((record) {
-                      final posting = record.postings.firstWhere(
-                        (p) => p.accountId == accountId,
-                      );
-                      final sign = posting.effect == PostingEffect.increase
-                          ? '+'
-                          : '-';
-                      return ListTile(
-                        title: Text(l10n.transactionKind(record.kind)),
-                        subtitle: Text(record.note ?? ''),
-                        trailing: Text(
-                          '$sign${formatMinor(posting.amountMinor, posting.currencyCode, digits, locale: l10n.localeName)}',
-                        ),
-                        onTap: () =>
-                            context.go('/transactions/${record.id}/edit'),
-                      );
-                    }).toList(),
-                  );
-                },
+                    const SizedBox(height: AppSpacing.xs),
+                    MoneyAmount(
+                      minor: item.balanceMinor,
+                      currencyCode: item.account.currencyCode,
+                      decimalDigits: digitsFor(
+                        currencies,
+                        item.account.currencyCode,
+                      ),
+                      locale: l10n.localeName,
+                      style: AppTypography.amountLarge,
+                    ),
+                  ],
+                ),
               ),
+              const SizedBox(height: AppSpacing.section),
+              AppSectionHeader(title: l10n.transactionsTitle),
+              const SizedBox(height: AppSpacing.sm),
+              ...switch (transactions) {
+                AsyncError(:final error) => [
+                  AppInlineError(
+                    message: l10n.transactionsLoadError,
+                    details: localizedError(error, l10n),
+                    onRetry: () => ref.invalidate(transactionsProvider),
+                  ),
+                ],
+                AsyncData(:final value) => _relatedTransactions(
+                  context,
+                  value,
+                  currencies,
+                  l10n,
+                ),
+                _ => const [AppCard(child: AppSkeleton(height: 14))],
+              },
             ],
           );
         },
       ),
     );
+  }
+
+  List<Widget> _relatedTransactions(
+    BuildContext context,
+    List<TransactionRecord> records,
+    AsyncValue<List<Currency>> currencies,
+    AppLocalizations l10n,
+  ) {
+    final colors = context.appColors;
+    final related = records
+        .where(
+          (record) =>
+              record.postings.any((posting) => posting.accountId == accountId),
+        )
+        .toList();
+    if (related.isEmpty) {
+      return [AppCard(child: Text(l10n.transactionsEmpty))];
+    }
+    return [
+      for (final record in related) ...[
+        () {
+          final posting = record.postings.firstWhere(
+            (p) => p.accountId == accountId,
+          );
+          final sign = posting.effect == PostingEffect.increase ? '+' : '−';
+          return TransactionListItem(
+            title: l10n.transactionKind(record.kind),
+            subtitle: record.note,
+            icon: switch (record.kind) {
+              TransactionKind.income => Icons.south_west_rounded,
+              TransactionKind.expense => Icons.north_east_rounded,
+              TransactionKind.transfer => Icons.swap_horiz_rounded,
+            },
+            accentColor: switch (record.kind) {
+              TransactionKind.income => colors.income,
+              TransactionKind.expense => colors.expense,
+              TransactionKind.transfer => colors.primary,
+            },
+            amount:
+                '$sign${formatMinor(posting.amountMinor, posting.currencyCode, digitsFor(currencies, posting.currencyCode), locale: l10n.localeName)}',
+            amountColor: posting.effect == PostingEffect.increase
+                ? colors.incomeText
+                : colors.expenseText,
+            onTap: () => context.go('/transactions/${record.id}/edit'),
+          );
+        }(),
+        const SizedBox(height: AppSpacing.xs),
+      ],
+    ];
   }
 }

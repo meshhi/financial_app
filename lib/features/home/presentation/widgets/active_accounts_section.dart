@@ -1,11 +1,11 @@
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:material_ui/material_ui.dart';
 
-import '../../../../core/domain/account_role.dart';
 import '../../../../design_system/design_system.dart';
 import '../../../../l10n/app_localizations.dart';
 import '../../../../shared/formatters/money_formatter.dart';
 import '../../../../shared/localization/app_labels.dart';
+import '../../../../shared/ui/account_presentation.dart';
 import '../../../accounts/accounts.dart';
 import '../../../currencies/currencies.dart';
 
@@ -93,8 +93,8 @@ class ActiveAccountsSection extends StatelessWidget {
         l10n.accountType(account.type),
         account.currencyCode,
       ),
-      icon: _iconFor(account.type),
-      accentColor: _colorFor(context, account.type),
+      icon: accountIcon(account.type),
+      accentColor: accountColor(context.appColors, account.type),
       amount: formatMinor(
         item.balanceMinor,
         account.currencyCode,
@@ -103,27 +103,6 @@ class ActiveAccountsSection extends StatelessWidget {
       ),
       onTap: () => onOpenAccount(item),
     );
-  }
-
-  IconData _iconFor(AccountType type) => switch (type) {
-    AccountType.cash => Icons.payments_rounded,
-    AccountType.bank => Icons.account_balance_rounded,
-    AccountType.savings => Icons.savings_rounded,
-    AccountType.creditCard => Icons.credit_card_rounded,
-    AccountType.debtOwedByMe => Icons.receipt_long_rounded,
-    AccountType.debtOwedToMe => Icons.handshake_rounded,
-    AccountType.other => Icons.account_balance_wallet_rounded,
-  };
-
-  Color _colorFor(BuildContext context, AccountType type) {
-    final colors = context.appColors;
-    return switch (type) {
-      AccountType.savings => colors.income,
-      AccountType.creditCard || AccountType.debtOwedByMe => colors.expense,
-      AccountType.cash => colors.blue,
-      AccountType.debtOwedToMe => colors.orange,
-      _ => colors.primary,
-    };
   }
 }
 

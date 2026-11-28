@@ -2,6 +2,7 @@ import 'package:material_ui/material_ui.dart';
 
 import '../tokens/app_colors.dart';
 import '../tokens/app_radii.dart';
+import '../tokens/app_shadows.dart';
 import '../tokens/app_spacing.dart';
 import '../tokens/app_typography.dart';
 
@@ -36,15 +37,7 @@ class AppBottomSheet extends StatelessWidget {
         decoration: BoxDecoration(
           color: colors.surface,
           borderRadius: AppRadii.sheetBorder,
-          boxShadow: [
-            BoxShadow(
-              color: Colors.black.withValues(
-                alpha: colors.isDark ? 0.45 : 0.18,
-              ),
-              blurRadius: 32,
-              offset: const Offset(0, -8),
-            ),
-          ],
+          boxShadow: AppShadows.sheet(colors),
         ),
         child: SafeArea(
           top: false,

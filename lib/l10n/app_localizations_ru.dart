@@ -57,6 +57,12 @@ class AppLocalizationsRu extends AppLocalizations {
   String get commonAddTransaction => 'Добавить операцию';
 
   @override
+  String get commonSearch => 'Поиск';
+
+  @override
+  String get commonSearchEmpty => 'Ничего не найдено';
+
+  @override
   String get offlineMessage => 'Нет подключения. Доступны локальные данные.';
 
   @override
@@ -254,6 +260,9 @@ class AppLocalizationsRu extends AppLocalizations {
   String get accountsTitle => 'Счета';
 
   @override
+  String get accountsLoadError => 'Не удалось загрузить счета';
+
+  @override
   String get accountsEmptyMessage => 'Пока нет счетов. Добавьте первый счет.';
 
   @override
@@ -282,6 +291,9 @@ class AppLocalizationsRu extends AppLocalizations {
 
   @override
   String get transactionsTitle => 'Операции';
+
+  @override
+  String get transactionsLoadError => 'Не удалось загрузить операции';
 
   @override
   String get transactionsEmpty => 'Операций пока нет';
@@ -345,6 +357,9 @@ class AppLocalizationsRu extends AppLocalizations {
   String get categoriesTitle => 'Категории';
 
   @override
+  String get categoriesLoadError => 'Не удалось загрузить категории';
+
+  @override
   String get categoriesEmpty => 'Категорий пока нет';
 
   @override
@@ -375,6 +390,42 @@ class AppLocalizationsRu extends AppLocalizations {
   }
 
   @override
+  String get planSummaryTitle => 'Сводка бюджета';
+
+  @override
+  String get planLimit => 'Лимит';
+
+  @override
+  String get planSpent => 'Потрачено';
+
+  @override
+  String get planRemaining => 'Остаток';
+
+  @override
+  String get planAllCategories => 'Все категории';
+
+  @override
+  String get planAddBudget => 'Добавить бюджет';
+
+  @override
+  String get planBudgetsError => 'Не удалось загрузить бюджеты';
+
+  @override
+  String get planSummaryError => 'Не удалось рассчитать сводку бюджета';
+
+  @override
+  String get planNoBudgets => 'Бюджетов за выбранный период нет';
+
+  @override
+  String get planStatusNormal => 'В пределах лимита';
+
+  @override
+  String get planStatusNear => 'Почти исчерпан';
+
+  @override
+  String get planStatusExceeded => 'Лимит превышен';
+
+  @override
   String get recurringTitle => 'Регулярные операции';
 
   @override
@@ -393,6 +444,9 @@ class AppLocalizationsRu extends AppLocalizations {
     );
     return '$_temp0';
   }
+
+  @override
+  String get recurringLoadError => 'Не удалось загрузить регулярные операции';
 
   @override
   String get recurringEmpty => 'Регулярных операций пока нет';
@@ -473,13 +527,50 @@ class AppLocalizationsRu extends AppLocalizations {
   String get settingsDirectoriesSection => 'Справочники';
 
   @override
+  String get settingsAboutSection => 'О приложении';
+
+  @override
+  String get settingsVersion => 'Версия';
+
+  @override
+  String get settingsLicenses => 'Лицензии';
+
+  @override
+  String get settingsLicensesValue => 'Компоненты с открытым исходным кодом';
+
+  @override
   String get settingsSavedSnackbar => 'Настройки сохранены';
+
+  @override
+  String get settingsLoadError => 'Не удалось загрузить настройки';
+
+  @override
+  String get settingsSaveError => 'Не удалось сохранить настройки';
 
   @override
   String get analyticsTitle => 'Аналитика';
 
   @override
   String get analyticsNoExpenses => 'Нет расходов за текущий месяц';
+
+  @override
+  String get reportSummaryTitle => 'Сводка за период';
+
+  @override
+  String get reportNet => 'Итого';
+
+  @override
+  String get reportCategoriesTitle => 'Расходы по категориям';
+
+  @override
+  String get reportNoExpenses => 'Нет расходов за выбранный период';
+
+  @override
+  String get reportExpensesError =>
+      'Не удалось загрузить расходы по категориям';
+
+  @override
+  String get reportSummaryError => 'Не удалось рассчитать сводку за период';
 
   @override
   String get exportTitle => 'Экспорт данных';

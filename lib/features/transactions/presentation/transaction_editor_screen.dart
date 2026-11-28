@@ -1,3 +1,4 @@
+import 'package:finance_app/design_system/design_system.dart';
 import 'package:finance_app/features/accounts/accounts.dart';
 import 'package:finance_app/features/categories/categories.dart';
 import 'package:finance_app/features/currencies/currencies.dart';
@@ -120,7 +121,7 @@ class _TransactionEditorScreenState
         .where((c) => c.kind == _kind)
         .toList();
 
-    return Scaffold(
+    return AppScaffold(
       appBar: AppBar(
         title: Text(
           widget.transactionId == null
@@ -129,152 +130,149 @@ class _TransactionEditorScreenState
         ),
         actions: [
           if (widget.transactionId != null)
-            IconButton(
+            AppIconButton(
               onPressed: _delete,
-              icon: const Icon(Icons.delete_outline),
+              icon: Icons.delete_outline_rounded,
               tooltip: l10n.commonDelete,
             ),
         ],
       ),
-      body: SingleChildScrollView(
-        padding: const EdgeInsets.all(16),
-        child: Column(
-          crossAxisAlignment: CrossAxisAlignment.stretch,
-          children: [
-            DropdownButtonFormField<TransactionKind>(
-              initialValue: _kind,
-              decoration: InputDecoration(
-                labelText: l10n.transactionKindLabel,
-                border: const OutlineInputBorder(),
-              ),
-              items: TransactionKind.values
-                  .map(
-                    (kind) => DropdownMenuItem(
-                      value: kind,
-                      child: Text(l10n.transactionKind(kind)),
-                    ),
-                  )
-                  .toList(),
-              onChanged: (value) => setState(() {
-                _kind = value ?? _kind;
-                _categoryId = null;
-              }),
-            ),
-            const SizedBox(height: 16),
-            DropdownButtonFormField<String>(
-              initialValue: _sourceAccountId,
-              decoration: InputDecoration(
-                labelText: l10n.accountLabel,
-                border: const OutlineInputBorder(),
-              ),
-              items: accounts
-                  .map(
-                    (item) => DropdownMenuItem(
-                      value: item.account.id,
-                      child: Text(item.account.name),
-                    ),
-                  )
-                  .toList(),
-              onChanged: (value) => setState(() {
-                _sourceAccountId = value;
-                final account = accounts
-                    .where((a) => a.account.id == value)
-                    .firstOrNull;
-                _sourceCurrency =
-                    account?.account.currencyCode ?? _sourceCurrency;
-              }),
-            ),
-            const SizedBox(height: 16),
-            if (_kind == TransactionKind.transfer) ...[
-              DropdownButtonFormField<String>(
-                initialValue: _targetAccountId,
-                decoration: InputDecoration(
-                  labelText: l10n.accountTargetLabel,
-                  border: const OutlineInputBorder(),
+      body: AppConstrainedListView(
+        children: [
+          AppCard(
+            child: Column(
+              crossAxisAlignment: CrossAxisAlignment.stretch,
+              children: [
+                DropdownButtonFormField<TransactionKind>(
+                  initialValue: _kind,
+                  decoration: _fieldDecoration(l10n.transactionKindLabel),
+                  items: TransactionKind.values
+                      .map(
+                        (kind) => DropdownMenuItem(
+                          value: kind,
+                          child: Text(l10n.transactionKind(kind)),
+                        ),
+                      )
+                      .toList(),
+                  onChanged: (value) => setState(() {
+                    _kind = value ?? _kind;
+                    _categoryId = null;
+                  }),
                 ),
-                items: accounts
-                    .map(
-                      (item) => DropdownMenuItem(
-                        value: item.account.id,
-                        child: Text(item.account.name),
-                      ),
-                    )
-                    .toList(),
-                onChanged: (value) => setState(() {
-                  _targetAccountId = value;
-                  final account = accounts
-                      .where((a) => a.account.id == value)
-                      .firstOrNull;
-                  _targetCurrency =
-                      account?.account.currencyCode ?? _targetCurrency;
-                }),
-              ),
-              const SizedBox(height: 16),
-              TextField(
-                controller: _targetAmountController,
-                keyboardType: TextInputType.number,
-                decoration: InputDecoration(
-                  labelText: l10n.transactionTargetAmountLabel(_targetCurrency),
-                  border: const OutlineInputBorder(),
+                const SizedBox(height: AppSpacing.md),
+                DropdownButtonFormField<String>(
+                  initialValue: _sourceAccountId,
+                  decoration: _fieldDecoration(l10n.accountLabel),
+                  items: accounts
+                      .map(
+                        (item) => DropdownMenuItem(
+                          value: item.account.id,
+                          child: Text(item.account.name),
+                        ),
+                      )
+                      .toList(),
+                  onChanged: (value) => setState(() {
+                    _sourceAccountId = value;
+                    final account = accounts
+                        .where((a) => a.account.id == value)
+                        .firstOrNull;
+                    _sourceCurrency =
+                        account?.account.currencyCode ?? _sourceCurrency;
+                  }),
                 ),
-              ),
-              const SizedBox(height: 16),
-            ],
-            TextField(
-              controller: _amountController,
-              keyboardType: TextInputType.number,
-              decoration: InputDecoration(
-                labelText: l10n.transactionAmountLabel(_sourceCurrency),
-                border: const OutlineInputBorder(),
-              ),
-            ),
-            const SizedBox(height: 16),
-            if (_kind != TransactionKind.transfer) ...[
-              DropdownButtonFormField<String?>(
-                initialValue: _categoryId,
-                decoration: InputDecoration(
-                  labelText: l10n.categoryLabel,
-                  border: const OutlineInputBorder(),
-                ),
-                items: [
-                  DropdownMenuItem<String?>(
-                    value: null,
-                    child: Text(l10n.categoryNone),
+                if (_kind == TransactionKind.transfer) ...[
+                  const SizedBox(height: AppSpacing.md),
+                  DropdownButtonFormField<String>(
+                    initialValue: _targetAccountId,
+                    decoration: _fieldDecoration(l10n.accountTargetLabel),
+                    items: accounts
+                        .map(
+                          (item) => DropdownMenuItem(
+                            value: item.account.id,
+                            child: Text(item.account.name),
+                          ),
+                        )
+                        .toList(),
+                    onChanged: (value) => setState(() {
+                      _targetAccountId = value;
+                      final account = accounts
+                          .where((a) => a.account.id == value)
+                          .firstOrNull;
+                      _targetCurrency =
+                          account?.account.currencyCode ?? _targetCurrency;
+                    }),
                   ),
-                  ...relevantCategories.map(
-                    (category) => DropdownMenuItem<String?>(
-                      value: category.id,
-                      child: Text(category.name),
+                  const SizedBox(height: AppSpacing.md),
+                  TextField(
+                    controller: _targetAmountController,
+                    keyboardType: TextInputType.number,
+                    decoration: _fieldDecoration(
+                      l10n.transactionTargetAmountLabel(_targetCurrency),
                     ),
                   ),
                 ],
-                onChanged: (value) => setState(() => _categoryId = value),
-              ),
-              const SizedBox(height: 16),
-            ],
-            OutlinedButton(
-              onPressed: _pickDate,
-              child: Text(
-                l10n.transactionDateLabel(
-                  DateFormat.yMMMd(l10n.localeName).format(_occurredAt),
+                const SizedBox(height: AppSpacing.md),
+                TextField(
+                  controller: _amountController,
+                  keyboardType: TextInputType.number,
+                  decoration: _fieldDecoration(
+                    l10n.transactionAmountLabel(_sourceCurrency),
+                  ),
                 ),
-              ),
+                if (_kind != TransactionKind.transfer) ...[
+                  const SizedBox(height: AppSpacing.md),
+                  DropdownButtonFormField<String?>(
+                    initialValue: _categoryId,
+                    decoration: _fieldDecoration(l10n.categoryLabel),
+                    items: [
+                      DropdownMenuItem<String?>(
+                        value: null,
+                        child: Text(l10n.categoryNone),
+                      ),
+                      ...relevantCategories.map(
+                        (category) => DropdownMenuItem<String?>(
+                          value: category.id,
+                          child: Text(category.name),
+                        ),
+                      ),
+                    ],
+                    onChanged: (value) => setState(() => _categoryId = value),
+                  ),
+                ],
+                const SizedBox(height: AppSpacing.md),
+                OutlinedButton.icon(
+                  onPressed: _pickDate,
+                  icon: const Icon(Icons.event_outlined, size: 20),
+                  label: Text(
+                    l10n.transactionDateLabel(
+                      DateFormat.yMMMd(l10n.localeName).format(_occurredAt),
+                    ),
+                  ),
+                ),
+                const SizedBox(height: AppSpacing.md),
+                TextField(
+                  controller: _noteController,
+                  decoration: _fieldDecoration(l10n.commonNote),
+                ),
+              ],
             ),
-            const SizedBox(height: 16),
-            TextField(
-              controller: _noteController,
-              decoration: InputDecoration(
-                labelText: l10n.commonNote,
-                border: const OutlineInputBorder(),
-              ),
-            ),
-            const SizedBox(height: 24),
-            FilledButton(onPressed: _save, child: Text(l10n.commonSave)),
-          ],
-        ),
+          ),
+          const SizedBox(height: AppSpacing.section),
+          AppPrimaryButton(
+            label: l10n.commonSave,
+            icon: Icons.save_rounded,
+            expanded: true,
+            onPressed: _save,
+          ),
+        ],
       ),
     );
   }
+
+  InputDecoration _fieldDecoration(String label) => InputDecoration(
+    labelText: label,
+    border: const OutlineInputBorder(borderRadius: appControlRadius),
+  );
 
   Future<void> _pickDate() async {
     final picked = await showDatePicker(

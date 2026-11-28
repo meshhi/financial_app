@@ -148,6 +148,18 @@ List<Override> homeOverrides({
 }
 
 Widget buildHomeApp({required List<Override> overrides, String locale = 'ru'}) {
+  return buildScreenApp(
+    child: const HomeScreen(),
+    overrides: overrides,
+    locale: locale,
+  );
+}
+
+Widget buildScreenApp({
+  required Widget child,
+  required List<Override> overrides,
+  String locale = 'ru',
+}) {
   return ProviderScope(
     overrides: overrides,
     child: MaterialApp(
@@ -159,11 +171,11 @@ Widget buildHomeApp({required List<Override> overrides, String locale = 'ru'}) {
         AppLocalizations.delegate,
         ...GlobalMaterialLocalizations.delegates,
       ],
-      builder: (context, child) => MediaQuery(
+      builder: (context, appChild) => MediaQuery(
         data: MediaQuery.of(context).copyWith(disableAnimations: true),
-        child: child!,
+        child: appChild!,
       ),
-      home: const HomeScreen(),
+      home: AppScaffold(body: child),
     ),
   );
 }

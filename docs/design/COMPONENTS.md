@@ -27,6 +27,13 @@ padding 14 dp и `shadows: []`, чтобы не создавать «лестн�
 `bottomNavigationBar`, `floatingActionButton`, `safeArea`,
 `extendBodyBehindAppBar`.
 
+### `AppConstrainedListView`
+
+Ограничивает контент 760 dp и центрирует его на широких экранах. Отступы
+зависят от ширины: 16 dp на телефоне, 24 dp Starting с 600 dp. Нижний отступ
+112 dp оставляет место для нижней навигации. Используется на всех экранах
+со списками, кроме Home с его собственным Hero-макетом.
+
 ### `AppDivider`
 
 Разделитель цвета `divider` с настраиваемыми отступами.
@@ -35,6 +42,12 @@ padding 14 dp и `shadows: []`, чтобы не создавать «лестн�
 
 Контент модального шита с верхними радиусами 30 dp, «ручкой» и заголовком.
 Показ — через `showAppBottomSheet<T>(context, builder: ...)`.
+
+### `AppSearchablePicker<T>`
+
+Показ — через `showAppSearchablePicker<T>(context, title:, options:, label:)`.
+Строка поиска, отфильтрованный список, галочка у выбранного значения и
+состояние «Ничего не найдено». Возвращает `null` при закрытии без выбора.
 
 ## 2. Навигация
 
@@ -124,7 +137,12 @@ tabular figures, опциональные `prefix` и `showCurrency`. Форма
 в `docs/architecture/LOCALIZATION.md`.
 
 ```dart
-MoneyAmount(minor: balance, currencyCode: 'RUB', decimalDigits: 2)
+MoneyAmount(
+  minor: balance,
+  currencyCode: 'RUB',
+  decimalDigits: 2,
+  locale: l10n.localeName,
+)
 ```
 
 ### `BalanceHeader`
@@ -150,6 +168,12 @@ skeleton при загрузке и inline-ошибка с повтором. `on
 
 Строка операции: иконка категории, заголовок, подпись, сумма с цветом по типу.
 
+### `AppListRow`
+
+Строка справочника: иконка, заголовок, подпись, произвольный `trailing` и
+`chevron_right` для перехода. Использует `AppCard` с `shadows: []`, чтобы строки
+не создавали «лестницу» теней.
+
 ### `CategoryIcon`
 
 Иконка и цвет по названию категории и типу операции. Выбор цвета стабилен для
@@ -157,8 +181,8 @@ skeleton при загрузке и inline-ошибка с повтором. `on
 
 ### `AppProgressBar` / `AppCircularProgress`
 
-Линейный и кольцевой прогресс с закругленными концами. Используются в будущих
-Report/Plan, не на Home.
+Линейный и кольцевой прогресс с закругленными концами. Используются в Report
+и Plan; на Home не показываются.
 
 ### `AppInsightBanner`
 
