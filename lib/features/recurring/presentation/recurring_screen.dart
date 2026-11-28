@@ -1,3 +1,4 @@
+import 'package:finance_app/design_system/design_system.dart';
 import 'package:finance_app/features/accounts/accounts.dart';
 import 'package:finance_app/features/currencies/currencies.dart';
 import 'package:finance_app/l10n/app_localizations.dart';
@@ -10,8 +11,8 @@ import '../../../core/domain/recurring.dart';
 import '../../../core/domain/transaction_kind.dart';
 import '../../../core/services/id_generator.dart';
 import '../../../shared/formatters/money_formatter.dart';
-import '../../../shared/localization/error_labels.dart';
 import '../../../shared/localization/app_labels.dart';
+import '../../../shared/localization/error_labels.dart';
 import '../domain/recurring_rule.dart';
 import 'recurring_controller.dart';
 
@@ -24,11 +25,12 @@ class RecurringScreen extends ConsumerWidget {
     final rules = ref.watch(recurringRulesProvider);
     final currencies = ref.watch(currenciesProvider);
 
-    return Scaffold(
+    return AppScaffold(
       appBar: AppBar(
         title: Text(l10n.recurringTitle),
         actions: [
-          IconButton(
+          AppIconButton(
+            icon: Icons.sync_rounded,
             tooltip: l10n.recurringMaterializeTooltip,
             onPressed: () async {
               final created = await ref
@@ -42,59 +44,77 @@ class RecurringScreen extends ConsumerWidget {
                 );
               }
             },
-            icon: const Icon(Icons.sync),
           ),
         ],
       ),
-      floatingActionButton: FloatingActionButton(
-        onPressed: () => _showAddDialog(context, ref),
-        child: const Icon(Icons.add),
+      floatingActionButton: FloatingAddButton(
+        onPressed: () => _showAddSheet(context, ref),
       ),
       body: rules.when(
-        loading: () => const Center(child: CircularProgressIndicator()),
-        error: (error, stack) =>
-            Center(child: Text(localizedError(error, l10n))),
-        data: (items) {
-          if (items.isEmpty) {
-            return Center(child: Text(l10n.recurringEmpty));
-          }
-          return ListView.separated(
-            itemCount: items.length,
-            separatorBuilder: (_, _) => const Divider(height: 1),
-            itemBuilder: (context, index) {
-              final rule = items[index];
-              final digits = digitsFor(currencies, rule.currencyCode);
-              final nextRunDate = DateFormat.yMMMd(l10n.localeName)
-                  .format(rule.nextRunAt);
-              return ListTile(
-                title: Text(
-                  l10n.recurringRuleTitlePattern(
-                    l10n.transactionKind(rule.kind),
-                    formatMinor(
-                      rule.amountMinor,
-                      rule.currencyCode,
-                      digits,
-                      locale: l10n.localeName,
-                    ),
-                  ),
-                ),
-                subtitle: Text(
-                  rule.intervalUnit == RecurringIntervalUnit.day
-                      ? l10n.recurringNextDay(rule.intervalCount, nextRunDate)
-                      : l10n.recurringNextMonth(
-                          rule.intervalCount,
-                          nextRunDate,
-                        ),
-                ),
-              );
-            },
-          );
-        },
+        loading: () => const AppConstrainedListView(
+          children: [_RuleSkeleton(), _RuleSkeleton()],
+        ),
+        error: (error, stack) => AppConstrainedListView(
+          children: [
+            AppInlineError(
+              message: l10n.recurringLoadError,
+              details: localizedError(error, l10n),
+              onRetry: () => ref.invalidate(recurringRulesProvider),
+            ),
+          ],
+        ),
+        data: (items) => AppConstrainedListView(
+          children: [
+            if (items.isEmpty)
+              AppEmptyState(
+                icon: Icons.event_repeat_outlined,
+                title: l10n.recurringEmpty,
+                message: l10n.homeYourMoneyInfo,
+                actionLabel: l10n.commonAdd,
+                onAction: () => _showAddSheet(context, ref),
+              )
+            else
+              for (final rule in items) ...[
+                _ruleRow(context, rule, currencies, l10n),
+                const SizedBox(height: AppSpacing.xs),
+              ],
+          ],
+        ),
       ),
     );
   }
 
-  Future<void> _showAddDialog(BuildContext context, WidgetRef ref) async {
+  Widget _ruleRow(
+    BuildContext context,
+    RecurringRule rule,
+    AsyncValue<List<Currency>> currencies,
+    AppLocalizations l10n,
+  ) {
+    final nextRunDate = DateFormat.yMMMd(l10n.localeName)
+        .format(rule.nextRunAt);
+    return AppListRow(
+      icon: rule.kind == TransactionKind.income
+          ? Icons.south_west_rounded
+          : Icons.north_east_rounded,
+      accentColor: rule.kind == TransactionKind.income
+          ? context.appColors.income
+          : context.appColors.expense,
+      title: l10n.recurringRuleTitlePattern(
+        l10n.transactionKind(rule.kind),
+        formatMinor(
+          rule.amountMinor,
+          rule.currencyCode,
+          digitsFor(currencies, rule.currencyCode),
+          locale: l10n.localeName,
+        ),
+      ),
+      subtitle: rule.intervalUnit == RecurringIntervalUnit.day
+          ? l10n.recurringNextDay(rule.intervalCount, nextRunDate)
+          : l10n.recurringNextMonth(rule.intervalCount, nextRunDate),
+    );
+  }
+
+  Future<void> _showAddSheet(BuildContext context, WidgetRef ref) async {
     final l10n = AppLocalizations.of(context);
     final amountController = TextEditingController(text: '0');
     final intervalController = TextEditingController(text: '1');
@@ -104,92 +124,106 @@ class RecurringScreen extends ConsumerWidget {
     final settings = ref.read(settingsProvider).value;
     String? accountId = accounts.firstOrNull?.account.id;
     final currency = settings?.defaultCurrency ?? 'RUB';
-    final digits = digitsFor(ref.read(currenciesProvider), currency);
+    final currencies = ref.read(currenciesProvider);
+    final digits = digitsFor(currencies, currency);
 
-    final result = await showDialog<bool>(
-      context: context,
-      builder: (context) => AlertDialog(
-        title: Text(l10n.recurringNewRuleTitle),
-        content: SingleChildScrollView(
+    final result = await showAppBottomSheet<bool>(
+      context,
+      builder: (_) => StatefulBuilder(
+        builder: (context, setSheetState) => AppBottomSheet(
+          title: l10n.recurringNewRuleTitle,
           child: Column(
             mainAxisSize: MainAxisSize.min,
+            crossAxisAlignment: CrossAxisAlignment.stretch,
             children: [
               TextField(
                 controller: amountController,
                 keyboardType: TextInputType.number,
                 decoration: InputDecoration(
                   labelText: l10n.recurringAmountLabel(currency),
+                  border: const OutlineInputBorder(
+                    borderRadius: appControlRadius,
+                  ),
                 ),
               ),
-              const SizedBox(height: 8),
-              DropdownButton<String?>(
-                value: accountId,
+              const SizedBox(height: AppSpacing.md),
+              AppSegmentedControl<TransactionKind>(
+                options: [
+                  AppSegmentedOption(
+                    value: TransactionKind.expense,
+                    label: l10n.transactionKindExpense,
+                  ),
+                  AppSegmentedOption(
+                    value: TransactionKind.income,
+                    label: l10n.transactionKindIncome,
+                  ),
+                ],
+                selected: kind,
+                onChanged: (value) => setSheetState(() => kind = value),
+              ),
+              const SizedBox(height: AppSpacing.md),
+              DropdownButtonFormField<String>(
+                initialValue: accountId,
                 isExpanded: true,
+                decoration: InputDecoration(
+                  labelText: l10n.accountLabel,
+                  border: const OutlineInputBorder(
+                    borderRadius: appControlRadius,
+                  ),
+                ),
                 items: accounts
                     .map(
-                      (item) => DropdownMenuItem<String?>(
+                      (item) => DropdownMenuItem<String>(
                         value: item.account.id,
                         child: Text(item.account.name),
                       ),
                     )
                     .toList(),
-                onChanged: (value) => accountId = value,
+                onChanged: (value) => setSheetState(() => accountId = value),
               ),
-              const SizedBox(height: 8),
+              const SizedBox(height: AppSpacing.md),
               TextField(
                 controller: intervalController,
                 keyboardType: TextInputType.number,
                 decoration: InputDecoration(
                   labelText: l10n.recurringIntervalLabel,
+                  border: const OutlineInputBorder(
+                    borderRadius: appControlRadius,
+                  ),
                 ),
               ),
-              const SizedBox(height: 8),
-              DropdownButton<TransactionKind>(
-                value: kind,
-                items: [
-                  DropdownMenuItem(
-                    value: TransactionKind.income,
-                    child: Text(l10n.transactionKind(TransactionKind.income)),
-                  ),
-                  DropdownMenuItem(
-                    value: TransactionKind.expense,
-                    child: Text(l10n.transactionKind(TransactionKind.expense)),
-                  ),
-                ],
-                onChanged: (value) => kind = value ?? kind,
-              ),
-              DropdownButton<RecurringIntervalUnit>(
-                value: unit,
-                items: [
-                  DropdownMenuItem(
+              const SizedBox(height: AppSpacing.md),
+              AppSegmentedControl<RecurringIntervalUnit>(
+                options: [
+                  AppSegmentedOption(
                     value: RecurringIntervalUnit.day,
-                    child: Text(l10n.recurringUnit(RecurringIntervalUnit.day)),
+                    label: l10n.recurringUnit(RecurringIntervalUnit.day),
                   ),
-                  DropdownMenuItem(
+                  AppSegmentedOption(
                     value: RecurringIntervalUnit.month,
-                    child: Text(
-                      l10n.recurringUnit(RecurringIntervalUnit.month),
-                    ),
+                    label: l10n.recurringUnit(RecurringIntervalUnit.month),
                   ),
                 ],
-                onChanged: (value) => unit = value ?? unit,
+                selected: unit,
+                onChanged: (value) => setSheetState(() => unit = value),
+              ),
+              const SizedBox(height: AppSpacing.lg),
+              AppPrimaryButton(
+                label: l10n.commonSave,
+                icon: Icons.save_rounded,
+                expanded: true,
+                onPressed: () => Navigator.of(context).pop(true),
               ),
             ],
           ),
         ),
-        actions: [
-          TextButton(
-            onPressed: () => Navigator.pop(context, false),
-            child: Text(l10n.commonCancel),
-          ),
-          FilledButton(
-            onPressed: () => Navigator.pop(context, true),
-            child: Text(l10n.commonSave),
-          ),
-        ],
       ),
     );
-    if (result != true || !context.mounted || accountId == null) return;
+    if (result != true || !context.mounted || accountId == null) {
+      amountController.dispose();
+      intervalController.dispose();
+      return;
+    }
 
     late final BigInt amount;
     try {
@@ -199,14 +233,16 @@ class RecurringScreen extends ConsumerWidget {
         locale: l10n.localeName,
       );
     } on AmountParseException catch (error) {
-      if (context.mounted) {
-        ScaffoldMessenger.of(context)
-            .showSnackBar(SnackBar(content: Text(error.message(l10n))));
-      }
+      amountController.dispose();
+      intervalController.dispose();
+      ScaffoldMessenger.of(context)
+          .showSnackBar(SnackBar(content: Text(error.message(l10n))));
       return;
     }
-
     final interval = int.tryParse(intervalController.text) ?? 1;
+    amountController.dispose();
+    intervalController.dispose();
+
     final now = DateTime.now().toUtc();
     await ref
         .read(recurringRepositoryProvider)
@@ -226,5 +262,22 @@ class RecurringScreen extends ConsumerWidget {
             updatedAt: now,
           ),
         );
+  }
+}
+
+class _RuleSkeleton extends StatelessWidget {
+  const _RuleSkeleton();
+
+  @override
+  Widget build(BuildContext context) {
+    return AppCard(
+      child: Row(
+        children: const [
+          AppSkeleton(width: 40, height: 40, radius: AppRadii.small),
+          SizedBox(width: AppSpacing.md),
+          Expanded(child: AppSkeleton(height: 14)),
+        ],
+      ),
+    );
   }
 }

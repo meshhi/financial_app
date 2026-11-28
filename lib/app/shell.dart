@@ -12,11 +12,9 @@ class AppShell extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     final location = GoRouterState.of(context).uri.path;
-    final colors = context.appColors;
     final showNavigation = _showsNavigation(location);
 
-    return Scaffold(
-      backgroundColor: colors.background,
+    return AppScaffold(
       body: child,
       bottomNavigationBar: showNavigation
           ? AppBottomNavigation(

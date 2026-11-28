@@ -21,6 +21,8 @@
   },
   "commonEmptyValue": "—",
   "commonAddTransaction": "Add transaction",
+  "commonSearch": "Search",
+  "commonSearchEmpty": "Nothing found",
 
   "offlineMessage": "No connection. Local data is available.",
   "periodSelectTooltip": "Select period",
@@ -108,6 +110,7 @@
   "addSheetTransferSubtitle": "Between your own accounts",
 
   "accountsTitle": "Accounts",
+  "accountsLoadError": "Could not load accounts",
   "accountsEmptyMessage": "No accounts yet. Add your first account.",
   "accountNewTitle": "New account",
   "accountEditTitle": "Edit account",
@@ -119,6 +122,7 @@
   "accountDebtAmountLabel": "Debt amount",
 
   "transactionsTitle": "Transactions",
+  "transactionsLoadError": "Could not load transactions",
   "transactionsEmpty": "No transactions yet",
   "transactionNewTitle": "New transaction",
   "transactionEditTitle": "Edit transaction",
@@ -154,6 +158,7 @@
   "overviewEmptyBalances": "Add an account to see your finances",
 
   "categoriesTitle": "Categories",
+  "categoriesLoadError": "Could not load categories",
   "categoriesEmpty": "No categories yet",
   "categoryNewTitle": "New category",
 
@@ -180,6 +185,19 @@
     }
   },
 
+  "planSummaryTitle": "Budget summary",
+  "planLimit": "Limit",
+  "planSpent": "Spent",
+  "planRemaining": "Remaining",
+  "planAllCategories": "All categories",
+  "planAddBudget": "Add budget",
+  "planBudgetsError": "Could not load budgets",
+  "planSummaryError": "Could not calculate the budget summary",
+  "planNoBudgets": "No budgets for the selected period",
+  "planStatusNormal": "Within limit",
+  "planStatusNear": "Near limit",
+  "planStatusExceeded": "Limit exceeded",
+
   "recurringTitle": "Recurring transactions",
   "recurringMaterializeTooltip": "Create due transactions",
   "recurringCreatedSnackbar": "{count, plural, =0{No transactions created} one{Created {count} transaction} other{Created {count} transactions}}",
@@ -188,6 +206,7 @@
       "count": { "type": "int" }
     }
   },
+  "recurringLoadError": "Could not load recurring rules",
   "recurringEmpty": "No recurring rules yet",
   "recurringRuleTitlePattern": "{kind}: {amount}",
   "@recurringRuleTitlePattern": {
@@ -230,10 +249,23 @@
   "settingsThemeLabel": "Theme",
   "settingsLanguageLabel": "Language",
   "settingsDirectoriesSection": "Directories",
+  "settingsAboutSection": "About",
+  "settingsVersion": "Version",
+  "settingsLicenses": "Licenses",
+  "settingsLicensesValue": "Open-source components",
   "settingsSavedSnackbar": "Settings saved",
+  "settingsLoadError": "Could not load settings",
+  "settingsSaveError": "Could not save settings",
 
   "analyticsTitle": "Analytics",
   "analyticsNoExpenses": "No expenses for the current month",
+
+  "reportSummaryTitle": "Period summary",
+  "reportNet": "Net",
+  "reportCategoriesTitle": "Expenses by category",
+  "reportNoExpenses": "No expenses for the selected period",
+  "reportExpensesError": "Could not load expenses by category",
+  "reportSummaryError": "Could not calculate the period summary",
 
   "exportTitle": "Export data",
   "exportShowCsvTooltip": "Show CSV",

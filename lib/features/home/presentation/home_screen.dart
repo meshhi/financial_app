@@ -81,110 +81,106 @@ class _HomeScreenState extends ConsumerState<HomeScreen> {
             ? Brightness.light
             : Brightness.dark,
       ),
-      child: AppScaffold(
-        body: SingleChildScrollView(
-          controller: _scrollController,
-          child: Stack(
-            children: [
-              Positioned(
-                top: 0,
-                left: 0,
-                right: 0,
-                height: HomeLayout.heroHeight,
-                child: HomeHero(
-                  summary: summary,
-                  period: period,
-                  now: now,
-                  onPeriodSelected: (value) =>
-                      ref.read(homePeriodProvider.notifier).select(value),
-                  onAvatarTap: () => context.go('/settings'),
-                  onNotificationsTap: _showNoNotifications,
-                  onRetry: () => ref.invalidate(homeSummaryProvider),
-                ),
+      child: SingleChildScrollView(
+        controller: _scrollController,
+        child: Stack(
+          children: [
+            Positioned(
+              top: 0,
+              left: 0,
+              right: 0,
+              height: HomeLayout.heroHeight,
+              child: HomeHero(
+                summary: summary,
+                period: period,
+                now: now,
+                onPeriodSelected: (value) =>
+                    ref.read(homePeriodProvider.notifier).select(value),
+                onAvatarTap: () => context.go('/settings'),
+                onNotificationsTap: _showNoNotifications,
+                onRetry: () => ref.invalidate(homeSummaryProvider),
               ),
-              Padding(
-                padding: const EdgeInsets.only(top: HomeLayout.panelTop),
-                child: Padding(
-                  padding: const EdgeInsets.symmetric(
-                    horizontal: HomeLayout.panelInset,
-                  ),
-                  child: Center(
-                    child: ConstrainedBox(
-                      key: const Key('home-content'),
-                      constraints: const BoxConstraints(
-                        maxWidth: HomeLayout.maxContentWidth,
+            ),
+            Padding(
+              padding: const EdgeInsets.only(top: HomeLayout.panelTop),
+              child: Padding(
+                padding: const EdgeInsets.symmetric(
+                  horizontal: HomeLayout.panelInset,
+                ),
+                child: Center(
+                  child: ConstrainedBox(
+                    key: const Key('home-content'),
+                    constraints: const BoxConstraints(
+                      maxWidth: HomeLayout.maxContentWidth,
+                    ),
+                    child: DecoratedBox(
+                      decoration: BoxDecoration(
+                        color: colors.panel,
+                        borderRadius: const BorderRadius.vertical(
+                          top: Radius.circular(HomeLayout.panelRadius),
+                        ),
                       ),
-                      child: DecoratedBox(
-                        decoration: BoxDecoration(
-                          color: colors.panel,
-                          borderRadius: const BorderRadius.vertical(
-                            top: Radius.circular(HomeLayout.panelRadius),
-                          ),
-                        ),
-                        child: LayoutBuilder(
-                          builder: (context, constraints) {
-                            final horizontal = constraints.maxWidth >= 600
-                                ? 24.0
-                                : 16.0;
-                            return Padding(
-                              padding: EdgeInsets.fromLTRB(
-                                horizontal,
-                                AppSpacing.section,
-                                horizontal,
-                                AppSpacing.section,
-                              ),
-                              child: Column(
-                                crossAxisAlignment: CrossAxisAlignment.stretch,
-                                children: [
-                                  YourMoneySection(
-                                    summary: summary,
-                                    onDetails: () => context.go('/report'),
-                                    onRetry: () =>
-                                        ref.invalidate(homeSummaryProvider),
+                      child: LayoutBuilder(
+                        builder: (context, constraints) {
+                          final horizontal = constraints.maxWidth >= 600
+                              ? 24.0
+                              : 16.0;
+                          return Padding(
+                            padding: EdgeInsets.fromLTRB(
+                              horizontal,
+                              AppSpacing.section,
+                              horizontal,
+                              AppSpacing.section,
+                            ),
+                            child: Column(
+                              crossAxisAlignment: CrossAxisAlignment.stretch,
+                              children: [
+                                YourMoneySection(
+                                  summary: summary,
+                                  onDetails: () => context.go('/report'),
+                                  onRetry: () =>
+                                      ref.invalidate(homeSummaryProvider),
+                                ),
+                                const SizedBox(height: AppSpacing.section),
+                                ActiveAccountsSection(
+                                  balances: balances,
+                                  currencies: currencies,
+                                  expanded: expanded,
+                                  onToggle: _toggleAccounts,
+                                  onRetry: () =>
+                                      ref.invalidate(accountBalancesProvider),
+                                  onAddAccount: () =>
+                                      context.go('/accounts/new'),
+                                  onOpenAccount: (item) => context.go(
+                                    '/accounts/${item.account.id}',
                                   ),
-                                  const SizedBox(height: AppSpacing.section),
-                                  ActiveAccountsSection(
-                                    balances: balances,
-                                    currencies: currencies,
-                                    expanded: expanded,
-                                    onToggle: _toggleAccounts,
-                                    onRetry: () =>
-                                        ref.invalidate(accountBalancesProvider),
-                                    onAddAccount: () =>
-                                        context.go('/accounts/new'),
-                                    onOpenAccount: (item) => context.go(
-                                      '/accounts/${item.account.id}',
-                                    ),
-                                    onShowAll: () => context.go('/accounts'),
-                                  ),
-                                  const SizedBox(height: AppSpacing.section),
-                                  TransactionsSection(
-                                    items: transactions,
-                                    period: period,
-                                    now: now,
-                                    onPeriodSelected: (value) => ref
-                                        .read(homePeriodProvider.notifier)
-                                        .select(value),
-                                    onRetry: () => ref.invalidate(
-                                      homeTransactionsProvider,
-                                    ),
-                                    onShowAll: () =>
-                                        context.go('/transactions'),
-                                    onOpen: _openTransaction,
-                                    onAdd: _openAddSheet,
-                                  ),
-                                ],
-                              ),
-                            );
-                          },
-                        ),
+                                  onShowAll: () => context.go('/accounts'),
+                                ),
+                                const SizedBox(height: AppSpacing.section),
+                                TransactionsSection(
+                                  items: transactions,
+                                  period: period,
+                                  now: now,
+                                  onPeriodSelected: (value) => ref
+                                      .read(homePeriodProvider.notifier)
+                                      .select(value),
+                                  onRetry: () =>
+                                      ref.invalidate(homeTransactionsProvider),
+                                  onShowAll: () => context.go('/transactions'),
+                                  onOpen: _openTransaction,
+                                  onAdd: _openAddSheet,
+                                ),
+                              ],
+                            ),
+                          );
+                        },
                       ),
                     ),
                   ),
                 ),
               ),
-            ],
-          ),
+            ),
+          ],
         ),
       ),
     );

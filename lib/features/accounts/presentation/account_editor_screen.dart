@@ -1,3 +1,4 @@
+import 'package:finance_app/design_system/design_system.dart';
 import 'package:finance_app/features/accounts/accounts.dart';
 import 'package:finance_app/features/currencies/currencies.dart';
 import 'package:finance_app/l10n/app_localizations.dart';
@@ -71,7 +72,7 @@ class _AccountEditorScreenState extends ConsumerState<AccountEditorScreen> {
       _loadExisting();
     }
 
-    return Scaffold(
+    return AppScaffold(
       appBar: AppBar(
         title: Text(
           widget.accountId == null
@@ -79,76 +80,94 @@ class _AccountEditorScreenState extends ConsumerState<AccountEditorScreen> {
               : l10n.accountEditTitle,
         ),
       ),
-      body: SingleChildScrollView(
-        padding: const EdgeInsets.all(16),
-        child: Column(
-          crossAxisAlignment: CrossAxisAlignment.stretch,
-          children: [
-            TextField(
-              controller: _nameController,
-              decoration: InputDecoration(
-                labelText: l10n.commonName,
-                border: const OutlineInputBorder(),
-              ),
-            ),
-            const SizedBox(height: 16),
-            DropdownButtonFormField<AccountType>(
-              initialValue: _type,
-              decoration: InputDecoration(
-                labelText: l10n.accountTypeLabel,
-                border: const OutlineInputBorder(),
-              ),
-              items: AccountType.values
-                  .map(
-                    (type) => DropdownMenuItem(
-                      value: type,
-                      child: Text(l10n.accountType(type)),
+      body: AppConstrainedListView(
+        children: [
+          AppCard(
+            child: Column(
+              crossAxisAlignment: CrossAxisAlignment.stretch,
+              children: [
+                TextField(
+                  controller: _nameController,
+                  decoration: InputDecoration(
+                    labelText: l10n.commonName,
+                    border: const OutlineInputBorder(
+                      borderRadius: appControlRadius,
                     ),
-                  )
-                  .toList(),
-              onChanged: (value) => setState(() => _type = value ?? _type),
-            ),
-            const SizedBox(height: 16),
-            DropdownButtonFormField<String>(
-              initialValue: _currency,
-              decoration: InputDecoration(
-                labelText: l10n.commonCurrency,
-                border: const OutlineInputBorder(),
-              ),
-              items: (currencies.value ?? const [])
-                  .map(
-                    (currency) => DropdownMenuItem(
-                      value: currency.code,
-                      child: Text(currency.code),
+                  ),
+                ),
+                const SizedBox(height: AppSpacing.md),
+                DropdownButtonFormField<AccountType>(
+                  initialValue: _type,
+                  decoration: InputDecoration(
+                    labelText: l10n.accountTypeLabel,
+                    border: const OutlineInputBorder(
+                      borderRadius: appControlRadius,
                     ),
-                  )
-                  .toList(),
-              onChanged: (value) =>
-                  setState(() => _currency = value ?? _currency),
+                  ),
+                  items: AccountType.values
+                      .map(
+                        (type) => DropdownMenuItem(
+                          value: type,
+                          child: Text(l10n.accountType(type)),
+                        ),
+                      )
+                      .toList(),
+                  onChanged: (value) => setState(() => _type = value ?? _type),
+                ),
+                const SizedBox(height: AppSpacing.md),
+                DropdownButtonFormField<String>(
+                  initialValue: _currency,
+                  decoration: InputDecoration(
+                    labelText: l10n.commonCurrency,
+                    border: const OutlineInputBorder(
+                      borderRadius: appControlRadius,
+                    ),
+                  ),
+                  items: (currencies.value ?? const [])
+                      .map(
+                        (currency) => DropdownMenuItem(
+                          value: currency.code,
+                          child: Text(currency.code),
+                        ),
+                      )
+                      .toList(),
+                  onChanged: (value) =>
+                      setState(() => _currency = value ?? _currency),
+                ),
+                const SizedBox(height: AppSpacing.md),
+                TextField(
+                  controller: _amountController,
+                  keyboardType: TextInputType.number,
+                  decoration: InputDecoration(
+                    labelText: _type.role == AccountRole.liability
+                        ? l10n.accountDebtAmountLabel
+                        : l10n.accountInitialBalanceLabel,
+                    border: const OutlineInputBorder(
+                      borderRadius: appControlRadius,
+                    ),
+                  ),
+                ),
+                const SizedBox(height: AppSpacing.md),
+                TextField(
+                  controller: _noteController,
+                  decoration: InputDecoration(
+                    labelText: l10n.commonNote,
+                    border: const OutlineInputBorder(
+                      borderRadius: appControlRadius,
+                    ),
+                  ),
+                ),
+              ],
             ),
-            const SizedBox(height: 16),
-            TextField(
-              controller: _amountController,
-              keyboardType: TextInputType.number,
-              decoration: InputDecoration(
-                labelText: _type.role == AccountRole.liability
-                    ? l10n.accountDebtAmountLabel
-                    : l10n.accountInitialBalanceLabel,
-                border: const OutlineInputBorder(),
-              ),
-            ),
-            const SizedBox(height: 16),
-            TextField(
-              controller: _noteController,
-              decoration: InputDecoration(
-                labelText: l10n.commonNote,
-                border: const OutlineInputBorder(),
-              ),
-            ),
-            const SizedBox(height: 24),
-            FilledButton(onPressed: _save, child: Text(l10n.commonSave)),
-          ],
-        ),
+          ),
+          const SizedBox(height: AppSpacing.section),
+          AppPrimaryButton(
+            label: l10n.commonSave,
+            icon: Icons.save_rounded,
+            expanded: true,
+            onPressed: _save,
+          ),
+        ],
       ),
     );
   }

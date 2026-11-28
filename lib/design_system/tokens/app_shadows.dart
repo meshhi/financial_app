@@ -49,4 +49,26 @@ abstract final class AppShadows {
       ),
     ];
   }
+
+  /// Тень нижней панели: направлена вверх, чтобы отделить шит от контента.
+  static List<BoxShadow> sheet(AppThemeColors colors) {
+    return [
+      BoxShadow(
+        color: Color(0xFF000000).withValues(alpha: colors.isDark ? 0.45 : 0.18),
+        blurRadius: 32,
+        offset: const Offset(0, -8),
+      ),
+    ];
+  }
+
+  /// Небольшая тень выбранного сегмента.
+  static List<BoxShadow> segment(AppThemeColors colors) {
+    return [
+      BoxShadow(
+        color: Color(0xFF000000).withValues(alpha: colors.isDark ? 0.24 : 0.06),
+        blurRadius: 10,
+        offset: const Offset(0, 3),
+      ),
+    ];
+  }
 }

@@ -188,6 +188,18 @@ abstract class AppLocalizations {
   /// **'Add transaction'**
   String get commonAddTransaction;
 
+  /// No description provided for @commonSearch.
+  ///
+  /// In en, this message translates to:
+  /// **'Search'**
+  String get commonSearch;
+
+  /// No description provided for @commonSearchEmpty.
+  ///
+  /// In en, this message translates to:
+  /// **'Nothing found'**
+  String get commonSearchEmpty;
+
   /// No description provided for @offlineMessage.
   ///
   /// In en, this message translates to:
@@ -542,6 +554,12 @@ abstract class AppLocalizations {
   /// **'Accounts'**
   String get accountsTitle;
 
+  /// No description provided for @accountsLoadError.
+  ///
+  /// In en, this message translates to:
+  /// **'Could not load accounts'**
+  String get accountsLoadError;
+
   /// No description provided for @accountsEmptyMessage.
   ///
   /// In en, this message translates to:
@@ -601,6 +619,12 @@ abstract class AppLocalizations {
   /// In en, this message translates to:
   /// **'Transactions'**
   String get transactionsTitle;
+
+  /// No description provided for @transactionsLoadError.
+  ///
+  /// In en, this message translates to:
+  /// **'Could not load transactions'**
+  String get transactionsLoadError;
 
   /// No description provided for @transactionsEmpty.
   ///
@@ -710,6 +734,12 @@ abstract class AppLocalizations {
   /// **'Categories'**
   String get categoriesTitle;
 
+  /// No description provided for @categoriesLoadError.
+  ///
+  /// In en, this message translates to:
+  /// **'Could not load categories'**
+  String get categoriesLoadError;
+
   /// No description provided for @categoriesEmpty.
   ///
   /// In en, this message translates to:
@@ -758,6 +788,78 @@ abstract class AppLocalizations {
   /// **'Limit, {currency}'**
   String budgetLimitLabel(String currency);
 
+  /// No description provided for @planSummaryTitle.
+  ///
+  /// In en, this message translates to:
+  /// **'Budget summary'**
+  String get planSummaryTitle;
+
+  /// No description provided for @planLimit.
+  ///
+  /// In en, this message translates to:
+  /// **'Limit'**
+  String get planLimit;
+
+  /// No description provided for @planSpent.
+  ///
+  /// In en, this message translates to:
+  /// **'Spent'**
+  String get planSpent;
+
+  /// No description provided for @planRemaining.
+  ///
+  /// In en, this message translates to:
+  /// **'Remaining'**
+  String get planRemaining;
+
+  /// No description provided for @planAllCategories.
+  ///
+  /// In en, this message translates to:
+  /// **'All categories'**
+  String get planAllCategories;
+
+  /// No description provided for @planAddBudget.
+  ///
+  /// In en, this message translates to:
+  /// **'Add budget'**
+  String get planAddBudget;
+
+  /// No description provided for @planBudgetsError.
+  ///
+  /// In en, this message translates to:
+  /// **'Could not load budgets'**
+  String get planBudgetsError;
+
+  /// No description provided for @planSummaryError.
+  ///
+  /// In en, this message translates to:
+  /// **'Could not calculate the budget summary'**
+  String get planSummaryError;
+
+  /// No description provided for @planNoBudgets.
+  ///
+  /// In en, this message translates to:
+  /// **'No budgets for the selected period'**
+  String get planNoBudgets;
+
+  /// No description provided for @planStatusNormal.
+  ///
+  /// In en, this message translates to:
+  /// **'Within limit'**
+  String get planStatusNormal;
+
+  /// No description provided for @planStatusNear.
+  ///
+  /// In en, this message translates to:
+  /// **'Near limit'**
+  String get planStatusNear;
+
+  /// No description provided for @planStatusExceeded.
+  ///
+  /// In en, this message translates to:
+  /// **'Limit exceeded'**
+  String get planStatusExceeded;
+
   /// No description provided for @recurringTitle.
   ///
   /// In en, this message translates to:
@@ -775,6 +877,12 @@ abstract class AppLocalizations {
   /// In en, this message translates to:
   /// **'{count, plural, =0{No transactions created} one{Created {count} transaction} other{Created {count} transactions}}'**
   String recurringCreatedSnackbar(int count);
+
+  /// No description provided for @recurringLoadError.
+  ///
+  /// In en, this message translates to:
+  /// **'Could not load recurring rules'**
+  String get recurringLoadError;
 
   /// No description provided for @recurringEmpty.
   ///
@@ -884,11 +992,47 @@ abstract class AppLocalizations {
   /// **'Directories'**
   String get settingsDirectoriesSection;
 
+  /// No description provided for @settingsAboutSection.
+  ///
+  /// In en, this message translates to:
+  /// **'About'**
+  String get settingsAboutSection;
+
+  /// No description provided for @settingsVersion.
+  ///
+  /// In en, this message translates to:
+  /// **'Version'**
+  String get settingsVersion;
+
+  /// No description provided for @settingsLicenses.
+  ///
+  /// In en, this message translates to:
+  /// **'Licenses'**
+  String get settingsLicenses;
+
+  /// No description provided for @settingsLicensesValue.
+  ///
+  /// In en, this message translates to:
+  /// **'Open-source components'**
+  String get settingsLicensesValue;
+
   /// No description provided for @settingsSavedSnackbar.
   ///
   /// In en, this message translates to:
   /// **'Settings saved'**
   String get settingsSavedSnackbar;
+
+  /// No description provided for @settingsLoadError.
+  ///
+  /// In en, this message translates to:
+  /// **'Could not load settings'**
+  String get settingsLoadError;
+
+  /// No description provided for @settingsSaveError.
+  ///
+  /// In en, this message translates to:
+  /// **'Could not save settings'**
+  String get settingsSaveError;
 
   /// No description provided for @analyticsTitle.
   ///
@@ -901,6 +1045,42 @@ abstract class AppLocalizations {
   /// In en, this message translates to:
   /// **'No expenses for the current month'**
   String get analyticsNoExpenses;
+
+  /// No description provided for @reportSummaryTitle.
+  ///
+  /// In en, this message translates to:
+  /// **'Period summary'**
+  String get reportSummaryTitle;
+
+  /// No description provided for @reportNet.
+  ///
+  /// In en, this message translates to:
+  /// **'Net'**
+  String get reportNet;
+
+  /// No description provided for @reportCategoriesTitle.
+  ///
+  /// In en, this message translates to:
+  /// **'Expenses by category'**
+  String get reportCategoriesTitle;
+
+  /// No description provided for @reportNoExpenses.
+  ///
+  /// In en, this message translates to:
+  /// **'No expenses for the selected period'**
+  String get reportNoExpenses;
+
+  /// No description provided for @reportExpensesError.
+  ///
+  /// In en, this message translates to:
+  /// **'Could not load expenses by category'**
+  String get reportExpensesError;
+
+  /// No description provided for @reportSummaryError.
+  ///
+  /// In en, this message translates to:
+  /// **'Could not calculate the period summary'**
+  String get reportSummaryError;
 
   /// No description provided for @exportTitle.
   ///

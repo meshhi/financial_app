@@ -57,6 +57,12 @@ class AppLocalizationsEn extends AppLocalizations {
   String get commonAddTransaction => 'Add transaction';
 
   @override
+  String get commonSearch => 'Search';
+
+  @override
+  String get commonSearchEmpty => 'Nothing found';
+
+  @override
   String get offlineMessage => 'No connection. Local data is available.';
 
   @override
@@ -250,6 +256,9 @@ class AppLocalizationsEn extends AppLocalizations {
   String get accountsTitle => 'Accounts';
 
   @override
+  String get accountsLoadError => 'Could not load accounts';
+
+  @override
   String get accountsEmptyMessage => 'No accounts yet. Add your first account.';
 
   @override
@@ -278,6 +287,9 @@ class AppLocalizationsEn extends AppLocalizations {
 
   @override
   String get transactionsTitle => 'Transactions';
+
+  @override
+  String get transactionsLoadError => 'Could not load transactions';
 
   @override
   String get transactionsEmpty => 'No transactions yet';
@@ -340,6 +352,9 @@ class AppLocalizationsEn extends AppLocalizations {
   String get categoriesTitle => 'Categories';
 
   @override
+  String get categoriesLoadError => 'Could not load categories';
+
+  @override
   String get categoriesEmpty => 'No categories yet';
 
   @override
@@ -370,6 +385,42 @@ class AppLocalizationsEn extends AppLocalizations {
   }
 
   @override
+  String get planSummaryTitle => 'Budget summary';
+
+  @override
+  String get planLimit => 'Limit';
+
+  @override
+  String get planSpent => 'Spent';
+
+  @override
+  String get planRemaining => 'Remaining';
+
+  @override
+  String get planAllCategories => 'All categories';
+
+  @override
+  String get planAddBudget => 'Add budget';
+
+  @override
+  String get planBudgetsError => 'Could not load budgets';
+
+  @override
+  String get planSummaryError => 'Could not calculate the budget summary';
+
+  @override
+  String get planNoBudgets => 'No budgets for the selected period';
+
+  @override
+  String get planStatusNormal => 'Within limit';
+
+  @override
+  String get planStatusNear => 'Near limit';
+
+  @override
+  String get planStatusExceeded => 'Limit exceeded';
+
+  @override
   String get recurringTitle => 'Recurring transactions';
 
   @override
@@ -386,6 +437,9 @@ class AppLocalizationsEn extends AppLocalizations {
     );
     return '$_temp0';
   }
+
+  @override
+  String get recurringLoadError => 'Could not load recurring rules';
 
   @override
   String get recurringEmpty => 'No recurring rules yet';
@@ -462,13 +516,49 @@ class AppLocalizationsEn extends AppLocalizations {
   String get settingsDirectoriesSection => 'Directories';
 
   @override
+  String get settingsAboutSection => 'About';
+
+  @override
+  String get settingsVersion => 'Version';
+
+  @override
+  String get settingsLicenses => 'Licenses';
+
+  @override
+  String get settingsLicensesValue => 'Open-source components';
+
+  @override
   String get settingsSavedSnackbar => 'Settings saved';
+
+  @override
+  String get settingsLoadError => 'Could not load settings';
+
+  @override
+  String get settingsSaveError => 'Could not save settings';
 
   @override
   String get analyticsTitle => 'Analytics';
 
   @override
   String get analyticsNoExpenses => 'No expenses for the current month';
+
+  @override
+  String get reportSummaryTitle => 'Period summary';
+
+  @override
+  String get reportNet => 'Net';
+
+  @override
+  String get reportCategoriesTitle => 'Expenses by category';
+
+  @override
+  String get reportNoExpenses => 'No expenses for the selected period';
+
+  @override
+  String get reportExpensesError => 'Could not load expenses by category';
+
+  @override
+  String get reportSummaryError => 'Could not calculate the period summary';
 
   @override
   String get exportTitle => 'Export data';

@@ -1,6 +1,7 @@
 import 'package:material_ui/material_ui.dart';
 
 import '../tokens/app_colors.dart';
+import '../tokens/app_radii.dart';
 import '../tokens/app_spacing.dart';
 import '../tokens/app_typography.dart';
 
@@ -84,7 +85,7 @@ class AppSectionHeader extends StatelessWidget {
       button: true,
       child: InkWell(
         onTap: onTap,
-        borderRadius: BorderRadius.circular(12),
+        borderRadius: AppRadii.smallBorder,
         child: Padding(
           padding: const EdgeInsets.symmetric(vertical: 2),
           child: row,

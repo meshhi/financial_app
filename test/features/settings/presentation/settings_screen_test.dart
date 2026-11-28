@@ -1,5 +1,4 @@
 import 'package:finance_app/app/di.dart';
-import 'package:finance_app/app/locale/app_language.dart';
 import 'package:finance_app/features/currencies/currencies.dart';
 import 'package:finance_app/features/settings/domain/app_settings.dart';
 import 'package:finance_app/features/settings/presentation/settings_screen.dart';
@@ -47,9 +46,7 @@ void main() {
     expect(find.text('Язык'), findsOneWidget);
     expect(find.text('Сохранить'), findsOneWidget);
 
-    await tester.tap(find.byType(DropdownButtonFormField<AppLanguage>));
-    await tester.pumpAndSettle();
-    await tester.tap(find.text('English').last);
+    await tester.tap(find.text('English'));
     await tester.pumpAndSettle();
 
     expect(settings.value.locale, 'en');
@@ -84,10 +81,8 @@ void main() {
     await tester.pumpWidget(buildSettingsApp(settings));
     await tester.pumpAndSettle();
 
-    await tester.tap(find.byType(DropdownButtonFormField<AppLanguage>));
-    await tester.pumpAndSettle();
     expect(find.text('Системный'), findsOneWidget);
-    expect(find.text('Русский'), findsNWidgets(2));
+    expect(find.text('Русский'), findsOneWidget);
     expect(find.text('English'), findsOneWidget);
   });
 }

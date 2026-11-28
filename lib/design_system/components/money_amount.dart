@@ -10,6 +10,7 @@ class MoneyAmount extends StatelessWidget {
     required this.minor,
     required this.currencyCode,
     required this.decimalDigits,
+    required this.locale,
     this.style,
     this.color,
     this.prefix,
@@ -19,6 +20,7 @@ class MoneyAmount extends StatelessWidget {
   final BigInt minor;
   final String currencyCode;
   final int decimalDigits;
+  final String locale;
   final TextStyle? style;
   final Color? color;
   final String? prefix;
@@ -26,9 +28,9 @@ class MoneyAmount extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
-    var text = formatMinor(minor, currencyCode, decimalDigits);
-    if (!showCurrency) {
-      text = text.replaceAll(' $currencyCode', '');
+    var text = formatMinor(minor, currencyCode, decimalDigits, locale: locale);
+    if (!showCurrency && text.endsWith(' $currencyCode')) {
+      text = text.substring(0, text.length - currencyCode.length - 1);
     }
     if (prefix != null) {
       text = '$prefix$text';

@@ -1,13 +1,14 @@
+import 'package:finance_app/design_system/design_system.dart';
 import 'package:finance_app/features/categories/categories.dart';
 import 'package:finance_app/l10n/app_localizations.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:material_ui/material_ui.dart';
 
 import '../../../app/di.dart';
-import '../../../core/services/id_generator.dart';
-import '../../../shared/localization/error_labels.dart';
 import '../../../core/domain/transaction_kind.dart';
+import '../../../core/services/id_generator.dart';
 import '../../../shared/localization/app_labels.dart';
+import '../../../shared/localization/error_labels.dart';
 
 class CategoriesScreen extends ConsumerWidget {
   const CategoriesScreen({super.key});
@@ -17,80 +18,115 @@ class CategoriesScreen extends ConsumerWidget {
     final categories = ref.watch(categoriesProvider);
     final l10n = AppLocalizations.of(context);
 
-    return Scaffold(
+    return AppScaffold(
       appBar: AppBar(title: Text(l10n.categoriesTitle)),
-      floatingActionButton: FloatingActionButton(
-        onPressed: () => _showAddDialog(context, ref),
-        child: const Icon(Icons.add),
+      floatingActionButton: FloatingAddButton(
+        onPressed: () => _showAddSheet(context, ref),
       ),
       body: categories.when(
-        loading: () => const Center(child: CircularProgressIndicator()),
-        error: (error, stack) =>
-            Center(child: Text(localizedError(error, l10n))),
-        data: (items) {
-          if (items.isEmpty) {
-            return Center(child: Text(l10n.categoriesEmpty));
-          }
-          return ListView.separated(
-            itemCount: items.length,
-            separatorBuilder: (_, _) => const Divider(height: 1),
-            itemBuilder: (context, index) => ListTile(
-              title: Text(items[index].name),
-              trailing: Text(l10n.transactionKind(items[index].kind)),
+        loading: () => const AppConstrainedListView(
+          children: [_CategorySkeleton(), _CategorySkeleton()],
+        ),
+        error: (error, stack) => AppConstrainedListView(
+          children: [
+            AppInlineError(
+              message: l10n.categoriesLoadError,
+              details: localizedError(error, l10n),
+              onRetry: () => ref.invalidate(categoriesProvider),
             ),
-          );
-        },
+          ],
+        ),
+        data: (items) => AppConstrainedListView(
+          children: [
+            if (items.isEmpty)
+              AppEmptyState(
+                icon: Icons.category_outlined,
+                title: l10n.categoriesEmpty,
+                message: l10n.homeYourMoneyInfo,
+                actionLabel: l10n.commonAdd,
+                onAction: () => _showAddSheet(context, ref),
+              )
+            else
+              for (final item in items) ...[
+                AppListRow(
+                  icon: Icons.label_outline_rounded,
+                  title: item.name,
+                  subtitle: l10n.transactionKind(item.kind),
+                  trailing: AppChip(
+                    label: l10n.transactionKind(item.kind),
+                    backgroundColor: item.kind == TransactionKind.income
+                        ? context.appColors.incomeSoft
+                        : context.appColors.expenseSoft,
+                    color: item.kind == TransactionKind.income
+                        ? context.appColors.incomeText
+                        : context.appColors.expenseText,
+                  ),
+                ),
+                const SizedBox(height: AppSpacing.xs),
+              ],
+          ],
+        ),
       ),
     );
   }
 
-  Future<void> _showAddDialog(BuildContext context, WidgetRef ref) async {
+  Future<void> _showAddSheet(BuildContext context, WidgetRef ref) async {
     final l10n = AppLocalizations.of(context);
     final nameController = TextEditingController();
     var kind = TransactionKind.expense;
-    final result = await showDialog<bool>(
-      context: context,
-      builder: (context) => AlertDialog(
-        title: Text(l10n.categoryNewTitle),
-        content: Column(
-          mainAxisSize: MainAxisSize.min,
-          children: [
-            TextField(
-              controller: nameController,
-              decoration: InputDecoration(labelText: l10n.commonName),
-              autofocus: true,
-            ),
-            const SizedBox(height: 8),
-            DropdownButton<TransactionKind>(
-              value: kind,
-              items: [
-                DropdownMenuItem(
-                  value: TransactionKind.expense,
-                  child: Text(l10n.transactionKindExpense),
+
+    final result = await showAppBottomSheet<bool>(
+      context,
+      builder: (_) => StatefulBuilder(
+        builder: (context, setSheetState) => AppBottomSheet(
+          title: l10n.categoryNewTitle,
+          child: Column(
+            mainAxisSize: MainAxisSize.min,
+            crossAxisAlignment: CrossAxisAlignment.stretch,
+            children: [
+              TextField(
+                controller: nameController,
+                decoration: InputDecoration(
+                  labelText: l10n.commonName,
+                  border: const OutlineInputBorder(
+                    borderRadius: appControlRadius,
+                  ),
                 ),
-                DropdownMenuItem(
-                  value: TransactionKind.income,
-                  child: Text(l10n.transactionKindIncome),
-                ),
-              ],
-              onChanged: (value) => kind = value ?? kind,
-            ),
-          ],
+                autofocus: true,
+              ),
+              const SizedBox(height: AppSpacing.md),
+              AppSegmentedControl<TransactionKind>(
+                options: [
+                  AppSegmentedOption(
+                    value: TransactionKind.expense,
+                    label: l10n.transactionKindExpense,
+                  ),
+                  AppSegmentedOption(
+                    value: TransactionKind.income,
+                    label: l10n.transactionKindIncome,
+                  ),
+                ],
+                selected: kind,
+                onChanged: (value) => setSheetState(() => kind = value),
+              ),
+              const SizedBox(height: AppSpacing.lg),
+              AppPrimaryButton(
+                label: l10n.commonAdd,
+                icon: Icons.add_rounded,
+                expanded: true,
+                onPressed: () => Navigator.of(context).pop(true),
+              ),
+            ],
+          ),
         ),
-        actions: [
-          TextButton(
-            onPressed: () => Navigator.pop(context, false),
-            child: Text(l10n.commonCancel),
-          ),
-          FilledButton(
-            onPressed: () => Navigator.pop(context, true),
-            child: Text(l10n.commonAdd),
-          ),
-        ],
       ),
     );
-    if (result != true || !context.mounted) return;
+    if (result != true || !context.mounted) {
+      nameController.dispose();
+      return;
+    }
     final name = nameController.text.trim();
+    nameController.dispose();
     if (name.isEmpty) return;
     final now = DateTime.now().toUtc();
     final spaceId = ref.read(settingsProvider).value?.activeSpaceId ?? '';
@@ -106,5 +142,22 @@ class CategoriesScreen extends ConsumerWidget {
             updatedAt: now,
           ),
         );
+  }
+}
+
+class _CategorySkeleton extends StatelessWidget {
+  const _CategorySkeleton();
+
+  @override
+  Widget build(BuildContext context) {
+    return AppCard(
+      child: Row(
+        children: const [
+          AppSkeleton(width: 40, height: 40, radius: AppRadii.small),
+          SizedBox(width: AppSpacing.md),
+          Expanded(child: AppSkeleton(height: 14)),
+        ],
+      ),
+    );
   }
 }

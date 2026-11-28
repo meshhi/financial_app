@@ -1,3 +1,4 @@
+import 'package:finance_app/design_system/design_system.dart';
 import 'package:finance_app/l10n/app_localizations.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:material_ui/material_ui.dart';
@@ -23,52 +24,54 @@ class _ExportScreenState extends ConsumerState<ExportScreen> {
   Widget build(BuildContext context) {
     final l10n = AppLocalizations.of(context);
     final result = _result;
-    return Scaffold(
+    return AppScaffold(
       appBar: AppBar(
         title: Text(l10n.exportTitle),
         actions: [
           if (result != null)
-            IconButton(
+            AppIconButton(
+              icon: _showJson ? Icons.table_chart_rounded : Icons.code_rounded,
               tooltip: _showJson
                   ? l10n.exportShowCsvTooltip
                   : l10n.exportShowJsonTooltip,
               onPressed: () => setState(() => _showJson = !_showJson),
-              icon: Icon(_showJson ? Icons.table_chart : Icons.code),
             ),
         ],
       ),
-      body: Padding(
-        padding: const EdgeInsets.all(16),
-        child: Column(
-          crossAxisAlignment: CrossAxisAlignment.stretch,
-          children: [
-            Text(l10n.exportDescription),
-            const SizedBox(height: 16),
-            FilledButton.icon(
-              onPressed: _loading ? null : _build,
-              icon: const Icon(Icons.file_download_outlined),
-              label: Text(
-                _loading ? l10n.exportPreparing : l10n.exportPrepareButton,
+      body: AppConstrainedListView(
+        children: [
+          Text(
+            l10n.exportDescription,
+            style: AppTypography.body.copyWith(
+              color: context.appColors.textSecondary,
+            ),
+          ),
+          const SizedBox(height: AppSpacing.md),
+          AppPrimaryButton(
+            label: _loading ? l10n.exportPreparing : l10n.exportPrepareButton,
+            icon: Icons.file_download_outlined,
+            expanded: true,
+            isLoading: _loading,
+            onPressed: _build,
+          ),
+          if (_error != null) ...[
+            const SizedBox(height: AppSpacing.sm),
+            AppInlineError(
+              message: l10n.exportError(_error!),
+              compact: true,
+              onRetry: _build,
+            ),
+          ],
+          if (result != null) ...[
+            const SizedBox(height: AppSpacing.section),
+            AppCard(
+              child: SelectableText(
+                _showJson ? result.json : result.csv,
+                style: const TextStyle(fontFamily: 'monospace', fontSize: 12),
               ),
             ),
-            if (_error != null) ...[
-              const SizedBox(height: 12),
-              Text(
-                _error!,
-                style: TextStyle(color: Theme.of(context).colorScheme.error),
-              ),
-            ],
-            if (result != null) ...[
-              const SizedBox(height: 16),
-              Expanded(
-                child: SelectableText(
-                  _showJson ? result.json : result.csv,
-                  style: const TextStyle(fontFamily: 'monospace', fontSize: 12),
-                ),
-              ),
-            ],
           ],
-        ),
+        ],
       ),
     );
   }
@@ -86,7 +89,9 @@ class _ExportScreenState extends ConsumerState<ExportScreen> {
       }
     } catch (error) {
       if (mounted) {
-        setState(() => _error = l10n.exportError(localizedError(error, l10n)));
+        setState(() {
+          _error = localizedError(error, l10n);
+        });
       }
     } finally {
       if (mounted) {
