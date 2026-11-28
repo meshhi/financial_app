@@ -18,6 +18,9 @@ analyzer:
     - windows/**
     - macos/**
     - linux/**
+    # Сгенерированный gen_l10n файл содержит устаревшие Material/Cupertino
+    # delegates из Flutter SDK; приложение использует delegates material_ui.
+    - lib/l10n/app_localizations.dart
 
 linter:
   # The lint rules applied to this project can be customized in the

@@ -1,12 +1,14 @@
 import 'package:finance_app/features/accounts/accounts.dart';
 import 'package:finance_app/features/currencies/currencies.dart';
 import 'package:finance_app/features/transactions/transactions.dart';
+import 'package:finance_app/l10n/app_localizations.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:go_router/go_router.dart';
 import 'package:material_ui/material_ui.dart';
 
-import '../../../core/domain/transaction_kind.dart';
 import '../../../shared/formatters/money_formatter.dart';
+import '../../../shared/localization/error_labels.dart';
+import '../../../shared/localization/app_labels.dart';
 
 class TransactionsScreen extends ConsumerWidget {
   const TransactionsScreen({super.key});
@@ -16,19 +18,21 @@ class TransactionsScreen extends ConsumerWidget {
     final transactions = ref.watch(transactionsProvider);
     final currencies = ref.watch(currenciesProvider);
     final accounts = ref.watch(accountBalancesProvider);
+    final l10n = AppLocalizations.of(context);
 
     return Scaffold(
-      appBar: AppBar(title: const Text('Операции')),
+      appBar: AppBar(title: Text(l10n.transactionsTitle)),
       floatingActionButton: FloatingActionButton(
         onPressed: () => context.go('/transactions/new?kind=expense'),
         child: const Icon(Icons.add),
       ),
       body: transactions.when(
         loading: () => const Center(child: CircularProgressIndicator()),
-        error: (error, stack) => Center(child: Text('Ошибка: $error')),
+        error: (error, stack) =>
+            Center(child: Text(localizedError(error, l10n))),
         data: (records) {
           if (records.isEmpty) {
-            return const Center(child: Text('Операций пока нет'));
+            return Center(child: Text(l10n.transactionsEmpty));
           }
           final accountNames = {
             for (final item in accounts.value ?? const [])
@@ -49,12 +53,13 @@ class TransactionsScreen extends ConsumerWidget {
                       posting.amountMinor,
                       posting.currencyCode,
                       digits,
+                      locale: l10n.localeName,
                     );
               final accountName = posting == null
                   ? ''
                   : accountNames[posting.accountId] ?? '';
               return ListTile(
-                title: Text(record.kind.label),
+                title: Text(l10n.transactionKind(record.kind)),
                 subtitle: Text(
                   [
                     accountName,

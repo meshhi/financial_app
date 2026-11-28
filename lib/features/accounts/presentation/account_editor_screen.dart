@@ -1,5 +1,6 @@
 import 'package:finance_app/features/accounts/accounts.dart';
 import 'package:finance_app/features/currencies/currencies.dart';
+import 'package:finance_app/l10n/app_localizations.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:go_router/go_router.dart';
 import 'package:material_ui/material_ui.dart';
@@ -8,6 +9,7 @@ import '../../../app/di.dart';
 import '../../../core/domain/account_role.dart';
 import '../../../core/services/id_generator.dart';
 import '../../../shared/formatters/money_formatter.dart';
+import '../../../shared/localization/app_labels.dart';
 
 class AccountEditorScreen extends ConsumerStatefulWidget {
   const AccountEditorScreen({super.key, this.accountId});
@@ -60,6 +62,7 @@ class _AccountEditorScreenState extends ConsumerState<AccountEditorScreen> {
   Widget build(BuildContext context) {
     final currencies = ref.watch(currenciesProvider);
     final settings = ref.watch(settingsProvider);
+    final l10n = AppLocalizations.of(context);
 
     if (!_initialized) {
       _initialized = true;
@@ -71,7 +74,9 @@ class _AccountEditorScreenState extends ConsumerState<AccountEditorScreen> {
     return Scaffold(
       appBar: AppBar(
         title: Text(
-          widget.accountId == null ? 'Новый счет' : 'Редактирование счета',
+          widget.accountId == null
+              ? l10n.accountNewTitle
+              : l10n.accountEditTitle,
         ),
       ),
       body: SingleChildScrollView(
@@ -81,22 +86,24 @@ class _AccountEditorScreenState extends ConsumerState<AccountEditorScreen> {
           children: [
             TextField(
               controller: _nameController,
-              decoration: const InputDecoration(
-                labelText: 'Название',
-                border: OutlineInputBorder(),
+              decoration: InputDecoration(
+                labelText: l10n.commonName,
+                border: const OutlineInputBorder(),
               ),
             ),
             const SizedBox(height: 16),
             DropdownButtonFormField<AccountType>(
               initialValue: _type,
-              decoration: const InputDecoration(
-                labelText: 'Тип счета',
-                border: OutlineInputBorder(),
+              decoration: InputDecoration(
+                labelText: l10n.accountTypeLabel,
+                border: const OutlineInputBorder(),
               ),
               items: AccountType.values
                   .map(
-                    (type) =>
-                        DropdownMenuItem(value: type, child: Text(type.label)),
+                    (type) => DropdownMenuItem(
+                      value: type,
+                      child: Text(l10n.accountType(type)),
+                    ),
                   )
                   .toList(),
               onChanged: (value) => setState(() => _type = value ?? _type),
@@ -104,9 +111,9 @@ class _AccountEditorScreenState extends ConsumerState<AccountEditorScreen> {
             const SizedBox(height: 16),
             DropdownButtonFormField<String>(
               initialValue: _currency,
-              decoration: const InputDecoration(
-                labelText: 'Валюта',
-                border: OutlineInputBorder(),
+              decoration: InputDecoration(
+                labelText: l10n.commonCurrency,
+                border: const OutlineInputBorder(),
               ),
               items: (currencies.value ?? const [])
                   .map(
@@ -125,21 +132,21 @@ class _AccountEditorScreenState extends ConsumerState<AccountEditorScreen> {
               keyboardType: TextInputType.number,
               decoration: InputDecoration(
                 labelText: _type.role == AccountRole.liability
-                    ? 'Сумма долга'
-                    : 'Начальный остаток',
+                    ? l10n.accountDebtAmountLabel
+                    : l10n.accountInitialBalanceLabel,
                 border: const OutlineInputBorder(),
               ),
             ),
             const SizedBox(height: 16),
             TextField(
               controller: _noteController,
-              decoration: const InputDecoration(
-                labelText: 'Примечание',
-                border: OutlineInputBorder(),
+              decoration: InputDecoration(
+                labelText: l10n.commonNote,
+                border: const OutlineInputBorder(),
               ),
             ),
             const SizedBox(height: 24),
-            FilledButton(onPressed: _save, child: const Text('Сохранить')),
+            FilledButton(onPressed: _save, child: Text(l10n.commonSave)),
           ],
         ),
       ),
@@ -147,15 +154,26 @@ class _AccountEditorScreenState extends ConsumerState<AccountEditorScreen> {
   }
 
   Future<void> _save() async {
+    final l10n = AppLocalizations.of(context);
     final name = _nameController.text.trim();
     if (name.isEmpty) {
-      ScaffoldMessenger.of(
-        context,
-      ).showSnackBar(const SnackBar(content: Text('Введите название счета')));
+      ScaffoldMessenger.of(context)
+          .showSnackBar(SnackBar(content: Text(l10n.accountNameRequired)));
       return;
     }
     final digits = digitsFor(ref.read(currenciesProvider), _currency);
-    final initial = parseAmount(_amountController.text, digits);
+    final BigInt initial;
+    try {
+      initial = parseAmount(
+        _amountController.text,
+        digits,
+        locale: l10n.localeName,
+      );
+    } on AmountParseException catch (e) {
+      ScaffoldMessenger.of(context)
+          .showSnackBar(SnackBar(content: Text(e.message(l10n))));
+      return;
+    }
     final now = DateTime.now().toUtc();
     final account = Account(
       id: widget.accountId ?? const IdGenerator().next(),
@@ -177,7 +195,7 @@ class _AccountEditorScreenState extends ConsumerState<AccountEditorScreen> {
   String settingsSpaceId() {
     final spaceId = ref.read(settingsProvider).value?.activeSpaceId;
     if (spaceId == null || spaceId.isEmpty) {
-      throw StateError('Финансовое пространство не создано');
+      throw StateError(AppLocalizations.of(context).errorFinancialSpaceMissing);
     }
     return spaceId;
   }

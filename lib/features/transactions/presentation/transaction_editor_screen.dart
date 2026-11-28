@@ -1,8 +1,10 @@
 import 'package:finance_app/features/accounts/accounts.dart';
 import 'package:finance_app/features/categories/categories.dart';
 import 'package:finance_app/features/currencies/currencies.dart';
+import 'package:finance_app/l10n/app_localizations.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:go_router/go_router.dart';
+import 'package:intl/intl.dart';
 import 'package:material_ui/material_ui.dart';
 
 import '../../../app/di.dart';
@@ -10,6 +12,8 @@ import '../../../core/domain/exchange_rate.dart';
 import '../../../core/domain/money.dart';
 import '../../../core/domain/transaction_kind.dart';
 import '../../../shared/formatters/money_formatter.dart';
+import '../../../shared/localization/app_labels.dart';
+import '../../../shared/localization/error_labels.dart';
 import '../domain/transaction_draft.dart';
 
 class TransactionEditorScreen extends ConsumerStatefulWidget {
@@ -96,6 +100,7 @@ class _TransactionEditorScreenState
     final accounts = ref.watch(accountBalancesProvider).value ?? const [];
     final categories = ref.watch(categoriesProvider).value ?? const [];
     final settings = ref.watch(settingsProvider);
+    final l10n = AppLocalizations.of(context);
 
     if (!_initialized) {
       _initialized = true;
@@ -119,15 +124,15 @@ class _TransactionEditorScreenState
       appBar: AppBar(
         title: Text(
           widget.transactionId == null
-              ? 'Новая операция'
-              : 'Редактирование операции',
+              ? l10n.transactionNewTitle
+              : l10n.transactionEditTitle,
         ),
         actions: [
           if (widget.transactionId != null)
             IconButton(
               onPressed: _delete,
               icon: const Icon(Icons.delete_outline),
-              tooltip: 'Удалить',
+              tooltip: l10n.commonDelete,
             ),
         ],
       ),
@@ -138,14 +143,16 @@ class _TransactionEditorScreenState
           children: [
             DropdownButtonFormField<TransactionKind>(
               initialValue: _kind,
-              decoration: const InputDecoration(
-                labelText: 'Тип операции',
-                border: OutlineInputBorder(),
+              decoration: InputDecoration(
+                labelText: l10n.transactionKindLabel,
+                border: const OutlineInputBorder(),
               ),
               items: TransactionKind.values
                   .map(
-                    (kind) =>
-                        DropdownMenuItem(value: kind, child: Text(kind.label)),
+                    (kind) => DropdownMenuItem(
+                      value: kind,
+                      child: Text(l10n.transactionKind(kind)),
+                    ),
                   )
                   .toList(),
               onChanged: (value) => setState(() {
@@ -156,9 +163,9 @@ class _TransactionEditorScreenState
             const SizedBox(height: 16),
             DropdownButtonFormField<String>(
               initialValue: _sourceAccountId,
-              decoration: const InputDecoration(
-                labelText: 'Счет',
-                border: OutlineInputBorder(),
+              decoration: InputDecoration(
+                labelText: l10n.accountLabel,
+                border: const OutlineInputBorder(),
               ),
               items: accounts
                   .map(
@@ -181,9 +188,9 @@ class _TransactionEditorScreenState
             if (_kind == TransactionKind.transfer) ...[
               DropdownButtonFormField<String>(
                 initialValue: _targetAccountId,
-                decoration: const InputDecoration(
-                  labelText: 'Счет получателя',
-                  border: OutlineInputBorder(),
+                decoration: InputDecoration(
+                  labelText: l10n.accountTargetLabel,
+                  border: const OutlineInputBorder(),
                 ),
                 items: accounts
                     .map(
@@ -207,7 +214,7 @@ class _TransactionEditorScreenState
                 controller: _targetAmountController,
                 keyboardType: TextInputType.number,
                 decoration: InputDecoration(
-                  labelText: 'Сумма получателя, $_targetCurrency',
+                  labelText: l10n.transactionTargetAmountLabel(_targetCurrency),
                   border: const OutlineInputBorder(),
                 ),
               ),
@@ -217,7 +224,7 @@ class _TransactionEditorScreenState
               controller: _amountController,
               keyboardType: TextInputType.number,
               decoration: InputDecoration(
-                labelText: 'Сумма, $_sourceCurrency',
+                labelText: l10n.transactionAmountLabel(_sourceCurrency),
                 border: const OutlineInputBorder(),
               ),
             ),
@@ -225,14 +232,14 @@ class _TransactionEditorScreenState
             if (_kind != TransactionKind.transfer) ...[
               DropdownButtonFormField<String?>(
                 initialValue: _categoryId,
-                decoration: const InputDecoration(
-                  labelText: 'Категория',
-                  border: OutlineInputBorder(),
+                decoration: InputDecoration(
+                  labelText: l10n.categoryLabel,
+                  border: const OutlineInputBorder(),
                 ),
                 items: [
-                  const DropdownMenuItem<String?>(
+                  DropdownMenuItem<String?>(
                     value: null,
-                    child: Text('Без категории'),
+                    child: Text(l10n.categoryNone),
                   ),
                   ...relevantCategories.map(
                     (category) => DropdownMenuItem<String?>(
@@ -248,19 +255,21 @@ class _TransactionEditorScreenState
             OutlinedButton(
               onPressed: _pickDate,
               child: Text(
-                'Дата: ${_occurredAt.toIso8601String().substring(0, 10)}',
+                l10n.transactionDateLabel(
+                  DateFormat.yMMMd(l10n.localeName).format(_occurredAt),
+                ),
               ),
             ),
             const SizedBox(height: 16),
             TextField(
               controller: _noteController,
-              decoration: const InputDecoration(
-                labelText: 'Примечание',
-                border: OutlineInputBorder(),
+              decoration: InputDecoration(
+                labelText: l10n.commonNote,
+                border: const OutlineInputBorder(),
               ),
             ),
             const SizedBox(height: 24),
-            FilledButton(onPressed: _save, child: const Text('Сохранить')),
+            FilledButton(onPressed: _save, child: Text(l10n.commonSave)),
           ],
         ),
       ),
@@ -280,30 +289,50 @@ class _TransactionEditorScreenState
   }
 
   Future<void> _save() async {
+    final l10n = AppLocalizations.of(context);
     final currencies = ref.read(currenciesProvider);
     final sourceDigits = digitsFor(currencies, _sourceCurrency);
     final targetDigits = digitsFor(currencies, _targetCurrency);
-    final sourceMinor = parseAmount(_amountController.text, sourceDigits);
+    final BigInt sourceMinor;
+    try {
+      sourceMinor = parseAmount(
+        _amountController.text,
+        sourceDigits,
+        locale: l10n.localeName,
+      );
+    } on AmountParseException catch (e) {
+      ScaffoldMessenger.of(context)
+          .showSnackBar(SnackBar(content: Text(e.message(l10n))));
+      return;
+    }
 
     if (_sourceAccountId == null) {
       ScaffoldMessenger.of(context)
-          .showSnackBar(const SnackBar(content: Text('Выберите счет')));
+          .showSnackBar(SnackBar(content: Text(l10n.transactionSelectAccount)));
       return;
     }
     if (_kind == TransactionKind.transfer && _targetAccountId == null) {
-      ScaffoldMessenger.of(
-        context,
-      ).showSnackBar(const SnackBar(content: Text('Выберите счет получателя')));
+      ScaffoldMessenger.of(context).showSnackBar(
+        SnackBar(content: Text(l10n.transactionSelectTargetAccount)),
+      );
       return;
     }
 
     Money? targetAmount;
     ExactRate? rate;
     if (_kind == TransactionKind.transfer) {
-      final targetMinor = parseAmount(
-        _targetAmountController.text,
-        targetDigits,
-      );
+      final BigInt targetMinor;
+      try {
+        targetMinor = parseAmount(
+          _targetAmountController.text,
+          targetDigits,
+          locale: l10n.localeName,
+        );
+      } on AmountParseException catch (e) {
+        ScaffoldMessenger.of(context)
+            .showSnackBar(SnackBar(content: Text(e.message(l10n))));
+        return;
+      }
       targetAmount = Money(targetMinor, _targetCurrency);
       if (_sourceCurrency != _targetCurrency && sourceMinor > BigInt.zero) {
         rate = ExactRate(
@@ -333,10 +362,18 @@ class _TransactionEditorScreenState
     );
 
     final service = ref.read(transactionServiceProvider);
-    if (widget.transactionId == null) {
-      await service.record(draft, kind: _kind);
-    } else {
-      await service.edit(widget.transactionId!, draft);
+    try {
+      if (widget.transactionId == null) {
+        await service.record(draft, kind: _kind);
+      } else {
+        await service.edit(widget.transactionId!, draft);
+      }
+    } catch (error) {
+      if (mounted) {
+        ScaffoldMessenger.of(context)
+            .showSnackBar(SnackBar(content: Text(localizedError(error, l10n))));
+      }
+      return;
     }
     if (mounted) context.go('/transactions');
   }
@@ -344,24 +381,35 @@ class _TransactionEditorScreenState
   Future<void> _delete() async {
     final id = widget.transactionId;
     if (id == null) return;
-    await ref.read(transactionServiceProvider).delete(id);
+    final l10n = AppLocalizations.of(context);
+    try {
+      await ref.read(transactionServiceProvider).delete(id);
+    } catch (error) {
+      if (mounted) {
+        ScaffoldMessenger.of(context)
+            .showSnackBar(SnackBar(content: Text(localizedError(error, l10n))));
+      }
+      return;
+    }
     if (mounted) context.go('/transactions');
   }
 
   String settingsSpaceId() {
     final spaceId = ref.read(settingsProvider).value?.activeSpaceId;
     if (spaceId == null || spaceId.isEmpty) {
-      throw StateError('Финансовое пространство не создано');
+      throw StateError(AppLocalizations.of(context).errorFinancialSpaceMissing);
     }
     return spaceId;
   }
 
   String _minorToString(BigInt minor, String code) {
     final digits = digitsFor(ref.read(currenciesProvider), code);
+    final l10n = AppLocalizations.of(context);
     return formatMinor(
       minor,
       code,
       digits,
+      locale: l10n.localeName,
     ).replaceAll(' $code', '').replaceAll(' ', '');
   }
 }

@@ -1,7 +1,9 @@
+import 'package:finance_app/l10n/app_localizations.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:material_ui/material_ui.dart';
 
 import '../../../app/di.dart';
+import '../../../shared/localization/error_labels.dart';
 import '../domain/export_service.dart';
 
 class ExportScreen extends ConsumerStatefulWidget {
@@ -19,14 +21,17 @@ class _ExportScreenState extends ConsumerState<ExportScreen> {
 
   @override
   Widget build(BuildContext context) {
+    final l10n = AppLocalizations.of(context);
     final result = _result;
     return Scaffold(
       appBar: AppBar(
-        title: const Text('Экспорт данных'),
+        title: Text(l10n.exportTitle),
         actions: [
           if (result != null)
             IconButton(
-              tooltip: _showJson ? 'Показать CSV' : 'Показать JSON',
+              tooltip: _showJson
+                  ? l10n.exportShowCsvTooltip
+                  : l10n.exportShowJsonTooltip,
               onPressed: () => setState(() => _showJson = !_showJson),
               icon: Icon(_showJson ? Icons.table_chart : Icons.code),
             ),
@@ -37,16 +42,14 @@ class _ExportScreenState extends ConsumerState<ExportScreen> {
         child: Column(
           crossAxisAlignment: CrossAxisAlignment.stretch,
           children: [
-            const Text(
-              'Экспорт включает счета, категории, операции, бюджеты, '
-              'регулярные правила и справочник валют. Денежные суммы '
-              'выгружаются в минимальных денежных единицах без потери точности.',
-            ),
+            Text(l10n.exportDescription),
             const SizedBox(height: 16),
             FilledButton.icon(
               onPressed: _loading ? null : _build,
               icon: const Icon(Icons.file_download_outlined),
-              label: Text(_loading ? 'Подготовка...' : 'Подготовить выгрузку'),
+              label: Text(
+                _loading ? l10n.exportPreparing : l10n.exportPrepareButton,
+              ),
             ),
             if (_error != null) ...[
               const SizedBox(height: 12),
@@ -71,6 +74,7 @@ class _ExportScreenState extends ConsumerState<ExportScreen> {
   }
 
   Future<void> _build() async {
+    final l10n = AppLocalizations.of(context);
     setState(() {
       _loading = true;
       _error = null;
@@ -82,7 +86,7 @@ class _ExportScreenState extends ConsumerState<ExportScreen> {
       }
     } catch (error) {
       if (mounted) {
-        setState(() => _error = 'Не удалось подготовить выгрузку: $error');
+        setState(() => _error = l10n.exportError(localizedError(error, l10n)));
       }
     } finally {
       if (mounted) {

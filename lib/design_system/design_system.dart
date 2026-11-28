@@ -1,0 +1,33 @@
+/// Публичный API дизайн-системы.
+library;
+
+export 'components/account_card.dart';
+export 'components/app_bottom_navigation.dart';
+export 'components/app_bottom_sheet.dart';
+export 'components/app_buttons.dart';
+export 'components/app_card.dart';
+export 'components/app_chip.dart';
+export 'components/app_divider.dart';
+export 'components/app_empty_state.dart';
+export 'components/app_icon_container.dart';
+export 'components/app_inline_error.dart';
+export 'components/app_offline_indicator.dart';
+export 'components/app_scaffold.dart';
+export 'components/app_section_header.dart';
+export 'components/app_segmented_control.dart';
+export 'components/app_skeleton.dart';
+export 'components/balance_header.dart';
+export 'components/expandable_account_section.dart';
+export 'components/floating_add_button.dart';
+export 'components/income_expense_summary_card.dart';
+export 'components/insight_banner.dart';
+export 'components/money_amount.dart';
+export 'components/period_selector.dart';
+export 'components/progress_bar.dart';
+export 'components/transaction_list_item.dart';
+export 'theme/app_theme.dart';
+export 'tokens/app_colors.dart';
+export 'tokens/app_radii.dart';
+export 'tokens/app_shadows.dart';
+export 'tokens/app_spacing.dart';
+export 'tokens/app_typography.dart';

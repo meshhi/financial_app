@@ -1,6 +1,9 @@
 import 'package:go_router/go_router.dart';
 import 'package:material_ui/material_ui.dart';
 
+import '../design_system/design_system.dart';
+import '../features/home/presentation/add_transaction_sheet.dart';
+
 class AppShell extends StatelessWidget {
   const AppShell({super.key, required this.child});
 
@@ -9,56 +12,49 @@ class AppShell extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     final location = GoRouterState.of(context).uri.path;
-    final index = _selectedIndex(location);
+    final colors = context.appColors;
+    final showNavigation = _showsNavigation(location);
 
     return Scaffold(
+      backgroundColor: colors.background,
       body: child,
-      bottomNavigationBar: NavigationBar(
-        selectedIndex: index,
-        onDestinationSelected: (i) => _navigate(context, i),
-        destinations: const [
-          NavigationDestination(
-            icon: Icon(Icons.dashboard_outlined),
-            selectedIcon: Icon(Icons.dashboard),
-            label: 'Обзор',
-          ),
-          NavigationDestination(
-            icon: Icon(Icons.account_balance_wallet_outlined),
-            selectedIcon: Icon(Icons.account_balance_wallet),
-            label: 'Счета',
-          ),
-          NavigationDestination(
-            icon: Icon(Icons.receipt_long_outlined),
-            selectedIcon: Icon(Icons.receipt_long),
-            label: 'Операции',
-          ),
-          NavigationDestination(
-            icon: Icon(Icons.insights_outlined),
-            selectedIcon: Icon(Icons.insights),
-            label: 'Аналитика',
-          ),
-          NavigationDestination(
-            icon: Icon(Icons.settings_outlined),
-            selectedIcon: Icon(Icons.settings),
-            label: 'Настройки',
-          ),
-        ],
-      ),
+      bottomNavigationBar: showNavigation
+          ? AppBottomNavigation(
+              selectedIndex: _selectedIndex(location),
+              onDestinationSelected: (index) => _navigate(context, index),
+              onAddPressed: () => _openAddSheet(context),
+            )
+          : null,
     );
   }
 
   int _selectedIndex(String location) {
-    if (location.startsWith('/accounts')) return 1;
-    if (location.startsWith('/transactions')) return 2;
-    if (location.startsWith('/analytics')) return 3;
-    if (location.startsWith('/settings') ||
-        location.startsWith('/budgets') ||
-        location.startsWith('/recurring') ||
-        location.startsWith('/categories') ||
-        location.startsWith('/export')) {
-      return 4;
+    if (location == '/') return 0;
+    if (location.startsWith('/report') || location.startsWith('/analytics')) {
+      return 1;
     }
-    return 0;
+    if (location.startsWith('/plan') || location.startsWith('/budgets')) {
+      return 2;
+    }
+    if (location.startsWith('/settings') ||
+        location.startsWith('/categories') ||
+        location.startsWith('/recurring') ||
+        location.startsWith('/export')) {
+      return 3;
+    }
+    return -1;
+  }
+
+  bool _showsNavigation(String location) {
+    if (location == '/transactions/new') return false;
+    if (location.startsWith('/transactions/') && location.endsWith('/edit')) {
+      return false;
+    }
+    if (location == '/accounts/new') return false;
+    if (location.startsWith('/accounts/') && location != '/accounts') {
+      return false;
+    }
+    return true;
   }
 
   void _navigate(BuildContext context, int index) {
@@ -66,13 +62,17 @@ class AppShell extends StatelessWidget {
       case 0:
         context.go('/');
       case 1:
-        context.go('/accounts');
+        context.go('/report');
       case 2:
-        context.go('/transactions');
+        context.go('/plan');
       case 3:
-        context.go('/analytics');
-      default:
         context.go('/settings');
     }
+  }
+
+  Future<void> _openAddSheet(BuildContext context) async {
+    final kind = await showAddTransactionSheet(context);
+    if (kind == null || !context.mounted) return;
+    context.go('/transactions/new?kind=${kind.name}');
   }
 }

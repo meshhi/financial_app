@@ -1,3 +1,4 @@
+import '../../../app/locale/app_language.dart';
 import '../../../core/database/app_database.dart';
 import '../domain/app_settings.dart';
 import '../domain/settings_repository.dart';
@@ -17,9 +18,10 @@ class SettingsRepositoryImpl implements SettingsRepository {
       themeMode: ThemeModeSetting.values.byName(
         values['themeMode'] ?? 'system',
       ),
-      locale: values['locale'] ?? 'ru',
+      locale: AppLanguageX.fromStorage(values['locale']).storageValue,
       activeSpaceId:
           values['activeSpaceId'] ?? (spaces.isEmpty ? null : spaces.first.id),
+      accountsExpanded: values['accountsExpanded'] == 'true',
     );
   }
 
@@ -29,6 +31,7 @@ class SettingsRepositoryImpl implements SettingsRepository {
       await _write('defaultCurrency', settings.defaultCurrency);
       await _write('themeMode', settings.themeMode.name);
       await _write('locale', settings.locale);
+      await _write('accountsExpanded', settings.accountsExpanded.toString());
       if (settings.activeSpaceId != null) {
         await _write('activeSpaceId', settings.activeSpaceId!);
       }

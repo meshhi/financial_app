@@ -1,11 +1,14 @@
 import 'package:finance_app/features/categories/categories.dart';
 import 'package:finance_app/features/currencies/currencies.dart';
+import 'package:finance_app/l10n/app_localizations.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
+import 'package:intl/intl.dart';
 import 'package:material_ui/material_ui.dart';
 
 import '../../../app/di.dart';
 import '../../../core/services/id_generator.dart';
 import '../../../shared/formatters/money_formatter.dart';
+import '../../../shared/localization/error_labels.dart';
 import '../domain/budget.dart';
 import 'budgets_controller.dart';
 
@@ -14,22 +17,26 @@ class BudgetsScreen extends ConsumerWidget {
 
   @override
   Widget build(BuildContext context, WidgetRef ref) {
+    final l10n = AppLocalizations.of(context);
     final month = ref.watch(currentMonthProvider);
     final budgets = ref.watch(budgetsProvider(month));
     final currencies = ref.watch(currenciesProvider);
 
     return Scaffold(
-      appBar: AppBar(title: const Text('Бюджеты')),
+      appBar: AppBar(title: Text(l10n.budgetsTitle)),
       floatingActionButton: FloatingActionButton(
         onPressed: () => _showAddDialog(context, ref, month),
         child: const Icon(Icons.add),
       ),
       body: budgets.when(
         loading: () => const Center(child: CircularProgressIndicator()),
-        error: (error, stack) => Center(child: Text('Ошибка: $error')),
+        error: (error, stack) =>
+            Center(child: Text(localizedError(error, l10n))),
         data: (items) {
           if (items.isEmpty) {
-            return Center(child: Text('Бюджетов на $month нет'));
+            final monthLabel = DateFormat.yMMMM(l10n.localeName)
+                .format(DateTime.parse('$month-01'));
+            return Center(child: Text(l10n.budgetsEmptyForMonth(monthLabel)));
           }
           return ListView.separated(
             itemCount: items.length,
@@ -40,15 +47,27 @@ class BudgetsScreen extends ConsumerWidget {
               return ListTile(
                 title: Text(
                   items[index].categoryId == null
-                      ? 'Все расходы'
+                      ? l10n.budgetAllExpenses
                       : items[index].categoryId!,
                 ),
                 subtitle: summary.when(
-                  loading: () => const Text('Расчет...'),
-                  error: (error, stack) => Text('Ошибка: $error'),
+                  loading: () => Text(l10n.commonCalculating),
+                  error: (error, stack) => Text(localizedError(error, l10n)),
                   data: (data) => Text(
-                    'Потрачено ${formatMinor(data.spentMinor, data.budget.currencyCode, digits)} '
-                    'из ${formatMinor(data.budget.amountMinor, data.budget.currencyCode, digits)}',
+                    l10n.budgetSpentOf(
+                      formatMinor(
+                        data.spentMinor,
+                        data.budget.currencyCode,
+                        digits,
+                        locale: l10n.localeName,
+                      ),
+                      formatMinor(
+                        data.budget.amountMinor,
+                        data.budget.currencyCode,
+                        digits,
+                        locale: l10n.localeName,
+                      ),
+                    ),
                   ),
                 ),
               );
@@ -64,6 +83,7 @@ class BudgetsScreen extends ConsumerWidget {
     WidgetRef ref,
     String month,
   ) async {
+    final l10n = AppLocalizations.of(context);
     final amountController = TextEditingController(text: '0');
     String? categoryId;
     final categories = ref.read(categoriesProvider).value ?? const [];
@@ -74,24 +94,26 @@ class BudgetsScreen extends ConsumerWidget {
     final result = await showDialog<bool>(
       context: context,
       builder: (context) => AlertDialog(
-        title: const Text('Новый бюджет'),
+        title: Text(l10n.budgetNewTitle),
         content: Column(
           mainAxisSize: MainAxisSize.min,
           children: [
             TextField(
               controller: amountController,
               keyboardType: TextInputType.number,
-              decoration: InputDecoration(labelText: 'Лимит, $currency'),
+              decoration: InputDecoration(
+                labelText: l10n.budgetLimitLabel(currency),
+              ),
             ),
             const SizedBox(height: 8),
             DropdownButton<String?>(
               value: categoryId,
-              hint: const Text('Все расходы'),
+              hint: Text(l10n.budgetAllExpenses),
               isExpanded: true,
               items: [
-                const DropdownMenuItem<String?>(
+                DropdownMenuItem<String?>(
                   value: null,
-                  child: Text('Все расходы'),
+                  child: Text(l10n.budgetAllExpenses),
                 ),
                 ...categories
                     .where((category) => category.kind.name == 'expense')
@@ -109,17 +131,32 @@ class BudgetsScreen extends ConsumerWidget {
         actions: [
           TextButton(
             onPressed: () => Navigator.pop(context, false),
-            child: const Text('Отмена'),
+            child: Text(l10n.commonCancel),
           ),
           FilledButton(
             onPressed: () => Navigator.pop(context, true),
-            child: const Text('Сохранить'),
+            child: Text(l10n.commonSave),
           ),
         ],
       ),
     );
     if (result != true || !context.mounted) return;
-    final amount = parseAmount(amountController.text, digits);
+
+    late final BigInt amount;
+    try {
+      amount = parseAmount(
+        amountController.text,
+        digits,
+        locale: l10n.localeName,
+      );
+    } on AmountParseException catch (error) {
+      if (context.mounted) {
+        ScaffoldMessenger.of(context)
+            .showSnackBar(SnackBar(content: Text(error.message(l10n))));
+      }
+      return;
+    }
+
     final now = DateTime.now().toUtc();
     await ref
         .read(budgetRepositoryProvider)

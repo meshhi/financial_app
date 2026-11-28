@@ -1,10 +1,13 @@
 import 'package:finance_app/features/categories/categories.dart';
+import 'package:finance_app/l10n/app_localizations.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:material_ui/material_ui.dart';
 
 import '../../../app/di.dart';
 import '../../../core/services/id_generator.dart';
+import '../../../shared/localization/error_labels.dart';
 import '../../../core/domain/transaction_kind.dart';
+import '../../../shared/localization/app_labels.dart';
 
 class CategoriesScreen extends ConsumerWidget {
   const CategoriesScreen({super.key});
@@ -12,26 +15,28 @@ class CategoriesScreen extends ConsumerWidget {
   @override
   Widget build(BuildContext context, WidgetRef ref) {
     final categories = ref.watch(categoriesProvider);
+    final l10n = AppLocalizations.of(context);
 
     return Scaffold(
-      appBar: AppBar(title: const Text('Категории')),
+      appBar: AppBar(title: Text(l10n.categoriesTitle)),
       floatingActionButton: FloatingActionButton(
         onPressed: () => _showAddDialog(context, ref),
         child: const Icon(Icons.add),
       ),
       body: categories.when(
         loading: () => const Center(child: CircularProgressIndicator()),
-        error: (error, stack) => Center(child: Text('Ошибка: $error')),
+        error: (error, stack) =>
+            Center(child: Text(localizedError(error, l10n))),
         data: (items) {
           if (items.isEmpty) {
-            return const Center(child: Text('Категорий пока нет'));
+            return Center(child: Text(l10n.categoriesEmpty));
           }
           return ListView.separated(
             itemCount: items.length,
             separatorBuilder: (_, _) => const Divider(height: 1),
             itemBuilder: (context, index) => ListTile(
               title: Text(items[index].name),
-              trailing: Text(items[index].kind.label),
+              trailing: Text(l10n.transactionKind(items[index].kind)),
             ),
           );
         },
@@ -40,31 +45,32 @@ class CategoriesScreen extends ConsumerWidget {
   }
 
   Future<void> _showAddDialog(BuildContext context, WidgetRef ref) async {
+    final l10n = AppLocalizations.of(context);
     final nameController = TextEditingController();
     var kind = TransactionKind.expense;
     final result = await showDialog<bool>(
       context: context,
       builder: (context) => AlertDialog(
-        title: const Text('Новая категория'),
+        title: Text(l10n.categoryNewTitle),
         content: Column(
           mainAxisSize: MainAxisSize.min,
           children: [
             TextField(
               controller: nameController,
-              decoration: const InputDecoration(labelText: 'Название'),
+              decoration: InputDecoration(labelText: l10n.commonName),
               autofocus: true,
             ),
             const SizedBox(height: 8),
             DropdownButton<TransactionKind>(
               value: kind,
-              items: const [
+              items: [
                 DropdownMenuItem(
                   value: TransactionKind.expense,
-                  child: Text('Расход'),
+                  child: Text(l10n.transactionKindExpense),
                 ),
                 DropdownMenuItem(
                   value: TransactionKind.income,
-                  child: Text('Доход'),
+                  child: Text(l10n.transactionKindIncome),
                 ),
               ],
               onChanged: (value) => kind = value ?? kind,
@@ -74,11 +80,11 @@ class CategoriesScreen extends ConsumerWidget {
         actions: [
           TextButton(
             onPressed: () => Navigator.pop(context, false),
-            child: const Text('Отмена'),
+            child: Text(l10n.commonCancel),
           ),
           FilledButton(
             onPressed: () => Navigator.pop(context, true),
-            child: const Text('Добавить'),
+            child: Text(l10n.commonAdd),
           ),
         ],
       ),
