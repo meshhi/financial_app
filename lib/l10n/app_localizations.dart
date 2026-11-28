@@ -752,6 +752,12 @@ abstract class AppLocalizations {
   /// **'New category'**
   String get categoryNewTitle;
 
+  /// No description provided for @categoryNameRequired.
+  ///
+  /// In en, this message translates to:
+  /// **'Enter a category name'**
+  String get categoryNameRequired;
+
   /// No description provided for @budgetsTitle.
   ///
   /// In en, this message translates to:
@@ -1255,6 +1261,24 @@ abstract class AppLocalizations {
   /// In en, this message translates to:
   /// **'Financial space is not created'**
   String get errorFinancialSpaceMissing;
+
+  /// No description provided for @errorAmountPositive.
+  ///
+  /// In en, this message translates to:
+  /// **'Amount must be greater than zero'**
+  String get errorAmountPositive;
+
+  /// No description provided for @errorBudgetPeriodInvalid.
+  ///
+  /// In en, this message translates to:
+  /// **'Invalid budget period'**
+  String get errorBudgetPeriodInvalid;
+
+  /// No description provided for @errorBudgetNotFound.
+  ///
+  /// In en, this message translates to:
+  /// **'Budget not found'**
+  String get errorBudgetNotFound;
 }
 
 class _AppLocalizationsDelegate

@@ -161,6 +161,7 @@
   "categoriesLoadError": "Не удалось загрузить категории",
   "categoriesEmpty": "Категорий пока нет",
   "categoryNewTitle": "Новая категория",
+  "categoryNameRequired": "Введите название категории",
 
   "budgetsTitle": "Бюджеты",
   "budgetsEmptyForMonth": "Бюджетов на {month} нет",
@@ -317,5 +318,8 @@
   },
   "errorRateCurrencyMismatch": "Курс не соответствует валютам операции",
   "errorRecurringTransferSourceMissing": "У правила перевода не указан счет источник",
-  "errorFinancialSpaceMissing": "Финансовое пространство не создано"
+  "errorFinancialSpaceMissing": "Финансовое пространство не создано",
+  "errorAmountPositive": "Сумма должна быть больше нуля",
+  "errorBudgetPeriodInvalid": "Некорректный период бюджета",
+  "errorBudgetNotFound": "Бюджет не найден"
 }

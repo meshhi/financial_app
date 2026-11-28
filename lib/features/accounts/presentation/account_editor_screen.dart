@@ -11,6 +11,7 @@ import '../../../core/domain/account_role.dart';
 import '../../../core/services/id_generator.dart';
 import '../../../shared/formatters/money_formatter.dart';
 import '../../../shared/localization/app_labels.dart';
+import '../../../shared/ui/user_feedback.dart';
 
 class AccountEditorScreen extends ConsumerStatefulWidget {
   const AccountEditorScreen({super.key, this.accountId});
@@ -68,7 +69,7 @@ class _AccountEditorScreenState extends ConsumerState<AccountEditorScreen> {
     if (!_initialized) {
       _initialized = true;
       _currency = settings.value?.defaultCurrency ?? 'RUB';
-      _spaceId = settings.value?.activeSpaceId ?? '';
+      _spaceId = settings.value?.activeSpaceId;
       _loadExisting();
     }
 
@@ -97,6 +98,7 @@ class _AccountEditorScreenState extends ConsumerState<AccountEditorScreen> {
                 ),
                 const SizedBox(height: AppSpacing.md),
                 DropdownButtonFormField<AccountType>(
+                  isExpanded: true,
                   initialValue: _type,
                   decoration: InputDecoration(
                     labelText: l10n.accountTypeLabel,
@@ -116,6 +118,7 @@ class _AccountEditorScreenState extends ConsumerState<AccountEditorScreen> {
                 ),
                 const SizedBox(height: AppSpacing.md),
                 DropdownButtonFormField<String>(
+                  isExpanded: true,
                   initialValue: _currency,
                   decoration: InputDecoration(
                     labelText: l10n.commonCurrency,
@@ -193,10 +196,14 @@ class _AccountEditorScreenState extends ConsumerState<AccountEditorScreen> {
           .showSnackBar(SnackBar(content: Text(e.message(l10n))));
       return;
     }
+    final spaceId =
+        _spaceId ?? (await activeSpaceIdOrError(context, ref, l10n));
+    if (spaceId == null || spaceId.isEmpty) return;
+
     final now = DateTime.now().toUtc();
     final account = Account(
       id: widget.accountId ?? const IdGenerator().next(),
-      spaceId: _spaceId ?? settingsSpaceId(),
+      spaceId: spaceId,
       name: name,
       type: _type,
       currencyCode: _currency,
@@ -207,16 +214,13 @@ class _AccountEditorScreenState extends ConsumerState<AccountEditorScreen> {
       createdAt: _createdAt ?? now,
       updatedAt: now,
     );
-    await ref.read(accountRepositoryProvider).upsert(account);
-    if (mounted) context.go('/accounts');
-  }
-
-  String settingsSpaceId() {
-    final spaceId = ref.read(settingsProvider).value?.activeSpaceId;
-    if (spaceId == null || spaceId.isEmpty) {
-      throw StateError(AppLocalizations.of(context).errorFinancialSpaceMissing);
+    try {
+      await ref.read(accountRepositoryProvider).upsert(account);
+    } catch (error) {
+      if (mounted) showLocalizedError(context, error, l10n);
+      return;
     }
-    return spaceId;
+    if (mounted) context.go('/accounts');
   }
 
   String _minorToString(BigInt minor, int digits) {

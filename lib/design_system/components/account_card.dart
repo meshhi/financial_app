@@ -77,9 +77,14 @@ class AccountCard extends StatelessWidget {
           if (isLoading)
             const AppSkeleton(width: 80, height: 16, radius: 6)
           else
-            Text(
-              amount ?? l10n.commonEmptyValue,
-              style: AppTypography.amount.copyWith(color: colors.textPrimary),
+            Flexible(
+              child: Text(
+                amount ?? l10n.commonEmptyValue,
+                maxLines: 1,
+                overflow: TextOverflow.ellipsis,
+                textAlign: TextAlign.end,
+                style: AppTypography.amount.copyWith(color: colors.textPrimary),
+              ),
             ),
         ],
       ),

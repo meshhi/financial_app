@@ -366,6 +366,9 @@ class AppLocalizationsRu extends AppLocalizations {
   String get categoryNewTitle => 'Новая категория';
 
   @override
+  String get categoryNameRequired => 'Введите название категории';
+
+  @override
   String get budgetsTitle => 'Бюджеты';
 
   @override
@@ -680,4 +683,13 @@ class AppLocalizationsRu extends AppLocalizations {
 
   @override
   String get errorFinancialSpaceMissing => 'Финансовое пространство не создано';
+
+  @override
+  String get errorAmountPositive => 'Сумма должна быть больше нуля';
+
+  @override
+  String get errorBudgetPeriodInvalid => 'Некорректный период бюджета';
+
+  @override
+  String get errorBudgetNotFound => 'Бюджет не найден';
 }

@@ -1,6 +1,7 @@
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 
 import '../../../app/di.dart';
+import '../../../core/domain/finance_failure.dart';
 import '../../../app/locale/locale_provider.dart';
 import '../../categories/categories.dart';
 import '../../home/home.dart';
@@ -18,11 +19,13 @@ final currentMonthProvider = Provider<String>((ref) {
 final budgetsProvider = StreamProvider.family<List<Budget>, String>((
   ref,
   month,
-) {
-  final settings = ref.watch(settingsProvider).value;
-  return ref
-      .watch(budgetRepositoryProvider)
-      .watchForMonth(settings?.activeSpaceId ?? '', month);
+) async* {
+  final settings = await ref.watch(settingsProvider.future);
+  final spaceId = settings.activeSpaceId;
+  if (spaceId == null || spaceId.isEmpty) {
+    throw const FinancialSpaceMissingFailure();
+  }
+  yield* ref.watch(budgetRepositoryProvider).watchForMonth(spaceId, month);
 });
 
 final budgetSummaryProvider = FutureProvider.family<BudgetSummary, String>((
@@ -30,7 +33,8 @@ final budgetSummaryProvider = FutureProvider.family<BudgetSummary, String>((
   id,
 ) async {
   final budgets = await ref.watch(budgetRepositoryProvider).getAll();
-  final budget = budgets.firstWhere((item) => item.id == id);
+  final budget = budgets.where((item) => item.id == id).firstOrNull;
+  if (budget == null) throw const NotFoundFailure('Бюджет не найден');
   return ref.watch(budgetServiceProvider).summary(budget);
 });
 

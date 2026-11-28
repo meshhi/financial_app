@@ -13,6 +13,8 @@ import '../../../core/services/id_generator.dart';
 import '../../../shared/formatters/money_formatter.dart';
 import '../../../shared/localization/app_labels.dart';
 import '../../../shared/localization/error_labels.dart';
+import '../../../shared/ui/sheet_text_field.dart';
+import '../../../shared/ui/user_feedback.dart';
 import '../domain/recurring_rule.dart';
 import 'recurring_controller.dart';
 
@@ -24,6 +26,9 @@ class RecurringScreen extends ConsumerWidget {
     final l10n = AppLocalizations.of(context);
     final rules = ref.watch(recurringRulesProvider);
     final currencies = ref.watch(currenciesProvider);
+    // Счета нужны шторке добавления правила; заранее инициализируем провайдер,
+    // иначе первое чтение в шторке вернёт AsyncLoading без данных.
+    ref.watch(accountBalancesProvider);
 
     return AppScaffold(
       appBar: AppBar(
@@ -33,15 +38,19 @@ class RecurringScreen extends ConsumerWidget {
             icon: Icons.sync_rounded,
             tooltip: l10n.recurringMaterializeTooltip,
             onPressed: () async {
-              final created = await ref
-                  .read(recurringServiceProvider)
-                  .materializeDue();
-              if (context.mounted) {
-                ScaffoldMessenger.of(context).showSnackBar(
-                  SnackBar(
-                    content: Text(l10n.recurringCreatedSnackbar(created)),
-                  ),
-                );
+              try {
+                final created = await ref
+                    .read(recurringServiceProvider)
+                    .materializeDue();
+                if (context.mounted) {
+                  ScaffoldMessenger.of(context).showSnackBar(
+                    SnackBar(
+                      content: Text(l10n.recurringCreatedSnackbar(created)),
+                    ),
+                  );
+                }
+              } catch (error) {
+                if (context.mounted) showLocalizedError(context, error, l10n);
               }
             },
           ),
@@ -121,11 +130,12 @@ class RecurringScreen extends ConsumerWidget {
     var kind = TransactionKind.expense;
     var unit = RecurringIntervalUnit.month;
     final accounts = ref.read(accountBalancesProvider).value ?? const [];
-    final settings = ref.read(settingsProvider).value;
+    final settings = await ref.read(settingsProvider.future);
     String? accountId = accounts.firstOrNull?.account.id;
-    final currency = settings?.defaultCurrency ?? 'RUB';
+    final currency = settings.defaultCurrency;
     final currencies = ref.read(currenciesProvider);
     final digits = digitsFor(currencies, currency);
+    if (!context.mounted) return;
 
     final result = await showAppBottomSheet<bool>(
       context,
@@ -136,15 +146,10 @@ class RecurringScreen extends ConsumerWidget {
             mainAxisSize: MainAxisSize.min,
             crossAxisAlignment: CrossAxisAlignment.stretch,
             children: [
-              TextField(
+              SheetTextField(
                 controller: amountController,
+                label: l10n.recurringAmountLabel(currency),
                 keyboardType: TextInputType.number,
-                decoration: InputDecoration(
-                  labelText: l10n.recurringAmountLabel(currency),
-                  border: const OutlineInputBorder(
-                    borderRadius: appControlRadius,
-                  ),
-                ),
               ),
               const SizedBox(height: AppSpacing.md),
               AppSegmentedControl<TransactionKind>(
@@ -182,15 +187,10 @@ class RecurringScreen extends ConsumerWidget {
                 onChanged: (value) => setSheetState(() => accountId = value),
               ),
               const SizedBox(height: AppSpacing.md),
-              TextField(
+              SheetTextField(
                 controller: intervalController,
+                label: l10n.recurringIntervalLabel,
                 keyboardType: TextInputType.number,
-                decoration: InputDecoration(
-                  labelText: l10n.recurringIntervalLabel,
-                  border: const OutlineInputBorder(
-                    borderRadius: appControlRadius,
-                  ),
-                ),
               ),
               const SizedBox(height: AppSpacing.md),
               AppSegmentedControl<RecurringIntervalUnit>(
@@ -219,9 +219,10 @@ class RecurringScreen extends ConsumerWidget {
         ),
       ),
     );
-    if (result != true || !context.mounted || accountId == null) {
-      amountController.dispose();
-      intervalController.dispose();
+    if (result != true || !context.mounted) return;
+    if (accountId == null) {
+      ScaffoldMessenger.of(context)
+          .showSnackBar(SnackBar(content: Text(l10n.accountsEmptyMessage)));
       return;
     }
 
@@ -233,35 +234,42 @@ class RecurringScreen extends ConsumerWidget {
         locale: l10n.localeName,
       );
     } on AmountParseException catch (error) {
-      amountController.dispose();
-      intervalController.dispose();
-      ScaffoldMessenger.of(context)
-          .showSnackBar(SnackBar(content: Text(error.message(l10n))));
+      showLocalizedError(context, error, l10n);
       return;
     }
     final interval = int.tryParse(intervalController.text) ?? 1;
-    amountController.dispose();
-    intervalController.dispose();
+    if (amount <= BigInt.zero) {
+      ScaffoldMessenger.of(context)
+          .showSnackBar(SnackBar(content: Text(l10n.errorAmountPositive)));
+      return;
+    }
+
+    final spaceId = await activeSpaceIdOrError(context, ref, l10n);
+    if (spaceId == null) return;
 
     final now = DateTime.now().toUtc();
-    await ref
-        .read(recurringRepositoryProvider)
-        .upsert(
-          RecurringRule(
-            id: const IdGenerator().next(),
-            spaceId: settings?.activeSpaceId ?? '',
-            kind: kind,
-            targetAccountId: accountId!,
-            amountMinor: amount,
-            currencyCode: currency,
-            targetCurrencyCode: currency,
-            intervalCount: interval < 1 ? 1 : interval,
-            intervalUnit: unit,
-            nextRunAt: now,
-            createdAt: now,
-            updatedAt: now,
-          ),
-        );
+    try {
+      await ref
+          .read(recurringRepositoryProvider)
+          .upsert(
+            RecurringRule(
+              id: const IdGenerator().next(),
+              spaceId: spaceId,
+              kind: kind,
+              targetAccountId: accountId!,
+              amountMinor: amount,
+              currencyCode: currency,
+              targetCurrencyCode: currency,
+              intervalCount: interval < 1 ? 1 : interval,
+              intervalUnit: unit,
+              nextRunAt: now,
+              createdAt: now,
+              updatedAt: now,
+            ),
+          );
+    } catch (error) {
+      if (context.mounted) showLocalizedError(context, error, l10n);
+    }
   }
 }
 

@@ -10,6 +10,8 @@ import '../../../app/di.dart';
 import '../../../core/services/id_generator.dart';
 import '../../../shared/formatters/money_formatter.dart';
 import '../../../shared/localization/error_labels.dart';
+import '../../../shared/ui/sheet_text_field.dart';
+import '../../../shared/ui/user_feedback.dart';
 import '../application/plan_summary_service.dart';
 import '../domain/budget.dart';
 import '../domain/budget_progress.dart';
@@ -27,6 +29,10 @@ class BudgetsScreen extends ConsumerWidget {
     final month = ref.watch(currentMonthProvider);
     final budgets = ref.watch(budgetsProvider(month));
     final plan = ref.watch(planDataProvider);
+    // Шторка бюджета читает валюты и категории через ref.read: заранее
+    // инициализируем провайдеры, чтобы первое чтение не вернуло AsyncLoading.
+    ref.watch(currenciesProvider);
+    ref.watch(categoriesProvider);
 
     return AppScaffold(
       appBar: AppBar(
@@ -92,20 +98,21 @@ class BudgetsScreen extends ConsumerWidget {
     String month,
   ) async {
     final l10n = AppLocalizations.of(context);
-    final settings = ref.read(settingsProvider).value;
+    final settings = await ref.read(settingsProvider.future);
     final currenciesAsync = ref.read(currenciesProvider);
     final categories =
         ref.read(categoriesProvider).value?.where((category) {
           return category.kind.name == 'expense';
         }).toList() ??
         const [];
-    final currency = settings?.defaultCurrency ?? 'RUB';
+    final currency = settings.defaultCurrency;
     final digits = digitsFor(currenciesAsync, currency);
     final names = {
       for (final category in categories) category.id: category.name,
     };
     final amountController = TextEditingController(text: '0');
     String? categoryId;
+    if (!context.mounted) return;
 
     final result = await showAppBottomSheet<bool>(
       context,
@@ -115,15 +122,10 @@ class BudgetsScreen extends ConsumerWidget {
           mainAxisSize: MainAxisSize.min,
           crossAxisAlignment: CrossAxisAlignment.stretch,
           children: [
-            TextField(
+            SheetTextField(
               controller: amountController,
+              label: l10n.budgetLimitLabel(currency),
               keyboardType: TextInputType.number,
-              decoration: InputDecoration(
-                labelText: l10n.budgetLimitLabel(currency),
-                border: const OutlineInputBorder(
-                  borderRadius: appControlRadius,
-                ),
-              ),
             ),
             const SizedBox(height: AppSpacing.md),
             AppCard(
@@ -185,10 +187,7 @@ class BudgetsScreen extends ConsumerWidget {
         ),
       ),
     );
-    if (result != true || !context.mounted) {
-      amountController.dispose();
-      return;
-    }
+    if (result != true || !context.mounted) return;
 
     late final BigInt amount;
     try {
@@ -198,30 +197,39 @@ class BudgetsScreen extends ConsumerWidget {
         locale: l10n.localeName,
       );
     } on AmountParseException catch (error) {
-      amountController.dispose();
+      if (context.mounted) showLocalizedError(context, error, l10n);
+      return;
+    }
+    if (amount <= BigInt.zero) {
       if (context.mounted) {
         ScaffoldMessenger.of(context)
-            .showSnackBar(SnackBar(content: Text(error.message(l10n))));
+            .showSnackBar(SnackBar(content: Text(l10n.errorAmountPositive)));
       }
       return;
     }
-    amountController.dispose();
+    if (!context.mounted) return;
+    final spaceId = await activeSpaceIdOrError(context, ref, l10n);
+    if (spaceId == null) return;
 
     final now = DateTime.now().toUtc();
-    await ref
-        .read(budgetRepositoryProvider)
-        .upsert(
-          Budget(
-            id: const IdGenerator().next(),
-            spaceId: settings?.activeSpaceId ?? '',
-            categoryId: categoryId,
-            periodMonth: month,
-            amountMinor: amount,
-            currencyCode: currency,
-            createdAt: now,
-            updatedAt: now,
-          ),
-        );
+    try {
+      await ref
+          .read(budgetRepositoryProvider)
+          .upsert(
+            Budget(
+              id: const IdGenerator().next(),
+              spaceId: spaceId,
+              categoryId: categoryId,
+              periodMonth: month,
+              amountMinor: amount,
+              currencyCode: currency,
+              createdAt: now,
+              updatedAt: now,
+            ),
+          );
+    } catch (error) {
+      if (context.mounted) showLocalizedError(context, error, l10n);
+    }
   }
 }
 

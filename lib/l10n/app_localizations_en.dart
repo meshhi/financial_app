@@ -361,6 +361,9 @@ class AppLocalizationsEn extends AppLocalizations {
   String get categoryNewTitle => 'New category';
 
   @override
+  String get categoryNameRequired => 'Enter a category name';
+
+  @override
   String get budgetsTitle => 'Budgets';
 
   @override
@@ -665,4 +668,13 @@ class AppLocalizationsEn extends AppLocalizations {
 
   @override
   String get errorFinancialSpaceMissing => 'Financial space is not created';
+
+  @override
+  String get errorAmountPositive => 'Amount must be greater than zero';
+
+  @override
+  String get errorBudgetPeriodInvalid => 'Invalid budget period';
+
+  @override
+  String get errorBudgetNotFound => 'Budget not found';
 }
