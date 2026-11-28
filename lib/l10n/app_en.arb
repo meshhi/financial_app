@@ -1,0 +1,289 @@
+{
+  "@@locale": "en",
+  "appTitle": "Finance App",
+
+  "commonBack": "Back",
+  "commonRetry": "Retry",
+  "commonSave": "Save",
+  "commonCancel": "Cancel",
+  "commonAdd": "Add",
+  "commonDelete": "Delete",
+  "commonName": "Name",
+  "commonNote": "Note",
+  "commonCurrency": "Currency",
+  "commonCalculating": "Calculating...",
+  "commonError": "Error",
+  "commonErrorWithDetails": "Error: {error}",
+  "@commonErrorWithDetails": {
+    "placeholders": {
+      "error": { "type": "String" }
+    }
+  },
+  "commonEmptyValue": "—",
+  "commonAddTransaction": "Add transaction",
+
+  "offlineMessage": "No connection. Local data is available.",
+  "periodSelectTooltip": "Select period",
+
+  "navHome": "Home",
+  "navReport": "Report",
+  "navPlan": "Plan",
+  "navSettings": "Settings",
+
+  "languageSystem": "System",
+  "languageRussian": "Russian",
+  "languageEnglish": "English",
+  "themeSystem": "System",
+  "themeLight": "Light",
+  "themeDark": "Dark",
+
+  "transactionKindIncome": "Income",
+  "transactionKindExpense": "Expense",
+  "transactionKindTransfer": "Transfer",
+
+  "accountTypeCash": "Cash",
+  "accountTypeBank": "Bank account",
+  "accountTypeSavings": "Savings account",
+  "accountTypeCreditCard": "Credit card",
+  "accountTypeDebtOwedByMe": "Debt",
+  "accountTypeDebtOwedToMe": "Debt owed to me",
+  "accountTypeOther": "Other account",
+
+  "homeCurrentBalance": "Current Balance",
+  "homeDeltaForPeriod": "{amount} for the period",
+  "@homeDeltaForPeriod": {
+    "placeholders": {
+      "amount": { "type": "String" }
+    }
+  },
+  "homeBalanceError": "Could not calculate the balance",
+  "homeUnconvertedWarning": "{count, plural, =0{Missing exchange rates} one{Missing exchange rate: {count} item} other{Missing exchange rates: {count} items}}",
+  "@homeUnconvertedWarning": {
+    "placeholders": {
+      "count": { "type": "int" }
+    }
+  },
+  "homeNotificationsTooltip": "Notifications",
+  "homeProfileSemantic": "Profile",
+  "homeNotificationsEmpty": "No notifications yet",
+  "homeAccountsExpandSaveError": "Could not save the section state",
+
+  "homeYourMoneyTitle": "Your Money",
+  "homeYourMoneyInfo": "Income and expenses for the selected period",
+  "homeDetailsAction": "Details",
+  "homeIncome": "Income",
+  "homeExpenses": "Expenses",
+  "homeSummaryError": "Could not calculate income and expenses",
+  "homeSummaryErrorDetails": "Check your data and try again.",
+
+  "homeActiveAccountsTitle": "Active Accounts",
+  "homeAccountsError": "Could not load accounts",
+  "homeAccountsErrorDetails": "Data is stored locally. Try again.",
+  "homeAccountsEmptyTitle": "No accounts yet",
+  "homeAccountsEmptyMessage": "Add your first account to see balances.",
+  "homeAddAccountAction": "Add account",
+  "homeAllAccountsAction": "All accounts",
+  "accountTypeCurrencySubtitle": "{type} · {currency}",
+  "@accountTypeCurrencySubtitle": {
+    "placeholders": {
+      "type": { "type": "String" },
+      "currency": { "type": "String" }
+    }
+  },
+
+  "homeTransactionsTitle": "Transactions",
+  "homeTransactionsError": "Could not load transactions",
+  "homeTransactionsErrorDetails": "Try again. Data is stored locally.",
+  "homeTransactionsEmptyMessage": "Add income or expense to see the history.",
+  "homeAddTransactionAction": "Add transaction",
+  "homeAllTransactionsAction": "All transactions",
+
+  "dateToday": "Today",
+  "dateYesterday": "Yesterday",
+
+  "addSheetTitle": "New transaction",
+  "addSheetSubtitle": "Choose what you want to add",
+  "addSheetIncomeSubtitle": "Money coming into an account",
+  "addSheetExpenseSubtitle": "Money leaving an account",
+  "addSheetTransferSubtitle": "Between your own accounts",
+
+  "accountsTitle": "Accounts",
+  "accountsEmptyMessage": "No accounts yet. Add your first account.",
+  "accountNewTitle": "New account",
+  "accountEditTitle": "Edit account",
+  "accountDetailsTitle": "Account details",
+  "accountNotFound": "Account not found",
+  "accountNameRequired": "Enter an account name",
+  "accountTypeLabel": "Account type",
+  "accountInitialBalanceLabel": "Initial balance",
+  "accountDebtAmountLabel": "Debt amount",
+
+  "transactionsTitle": "Transactions",
+  "transactionsEmpty": "No transactions yet",
+  "transactionNewTitle": "New transaction",
+  "transactionEditTitle": "Edit transaction",
+  "transactionKindLabel": "Transaction type",
+  "accountLabel": "Account",
+  "accountTargetLabel": "Target account",
+  "transactionAmountLabel": "Amount, {currency}",
+  "@transactionAmountLabel": {
+    "placeholders": {
+      "currency": { "type": "String" }
+    }
+  },
+  "transactionTargetAmountLabel": "Target amount, {currency}",
+  "@transactionTargetAmountLabel": {
+    "placeholders": {
+      "currency": { "type": "String" }
+    }
+  },
+  "categoryLabel": "Category",
+  "categoryNone": "No category",
+  "transactionDateLabel": "Date: {date}",
+  "@transactionDateLabel": {
+    "placeholders": {
+      "date": { "type": "String" }
+    }
+  },
+  "transactionSelectAccount": "Select an account",
+  "transactionSelectTargetAccount": "Select a target account",
+
+  "overviewTitle": "Overview",
+  "overviewQuickActionsTitle": "Quick actions",
+  "overviewBalancesByCurrencyTitle": "Balances by currency",
+  "overviewEmptyBalances": "Add an account to see your finances",
+
+  "categoriesTitle": "Categories",
+  "categoriesEmpty": "No categories yet",
+  "categoryNewTitle": "New category",
+
+  "budgetsTitle": "Budgets",
+  "budgetsEmptyForMonth": "No budgets for {month}",
+  "@budgetsEmptyForMonth": {
+    "placeholders": {
+      "month": { "type": "String" }
+    }
+  },
+  "budgetAllExpenses": "All expenses",
+  "budgetSpentOf": "Spent {spent} of {limit}",
+  "@budgetSpentOf": {
+    "placeholders": {
+      "spent": { "type": "String" },
+      "limit": { "type": "String" }
+    }
+  },
+  "budgetNewTitle": "New budget",
+  "budgetLimitLabel": "Limit, {currency}",
+  "@budgetLimitLabel": {
+    "placeholders": {
+      "currency": { "type": "String" }
+    }
+  },
+
+  "recurringTitle": "Recurring transactions",
+  "recurringMaterializeTooltip": "Create due transactions",
+  "recurringCreatedSnackbar": "{count, plural, =0{No transactions created} one{Created {count} transaction} other{Created {count} transactions}}",
+  "@recurringCreatedSnackbar": {
+    "placeholders": {
+      "count": { "type": "int" }
+    }
+  },
+  "recurringEmpty": "No recurring rules yet",
+  "recurringRuleTitlePattern": "{kind}: {amount}",
+  "@recurringRuleTitlePattern": {
+    "placeholders": {
+      "kind": { "type": "String" },
+      "amount": { "type": "String" }
+    }
+  },
+  "recurringNextDay": "{count, plural, one{Every day, next: {date}} other{Every {count} days, next: {date}}}",
+  "@recurringNextDay": {
+    "placeholders": {
+      "count": { "type": "int" },
+      "date": { "type": "String" }
+    }
+  },
+  "recurringNextMonth": "{count, plural, one{Every month, next: {date}} other{Every {count} months, next: {date}}}",
+  "@recurringNextMonth": {
+    "placeholders": {
+      "count": { "type": "int" },
+      "date": { "type": "String" }
+    }
+  },
+  "recurringNewRuleTitle": "New rule",
+  "recurringAmountLabel": "Amount, {currency}",
+  "@recurringAmountLabel": {
+    "placeholders": {
+      "currency": { "type": "String" }
+    }
+  },
+  "recurringIntervalLabel": "Interval",
+  "recurringUnitDay": "day",
+  "recurringUnitMonth": "month",
+  "recurringUnitDays": "days",
+  "recurringUnitMonths": "months",
+  "recurringAutoNote": "Recurring transaction",
+
+  "settingsTitle": "Settings",
+  "settingsGeneralSection": "General",
+  "settingsDefaultCurrencyLabel": "Default currency",
+  "settingsThemeLabel": "Theme",
+  "settingsLanguageLabel": "Language",
+  "settingsDirectoriesSection": "Directories",
+  "settingsSavedSnackbar": "Settings saved",
+
+  "analyticsTitle": "Analytics",
+  "analyticsNoExpenses": "No expenses for the current month",
+
+  "exportTitle": "Export data",
+  "exportShowCsvTooltip": "Show CSV",
+  "exportShowJsonTooltip": "Show JSON",
+  "exportDescription": "Export includes accounts, categories, transactions, budgets, recurring rules and the currency reference. Amounts are exported in minor units without precision loss.",
+  "exportPreparing": "Preparing...",
+  "exportPrepareButton": "Prepare export",
+  "exportError": "Could not prepare the export: {error}",
+  "@exportError": {
+    "placeholders": {
+      "error": { "type": "String" }
+    }
+  },
+
+  "errorAmountEmpty": "Enter an amount",
+  "errorAmountTooManyDecimals": "Too many decimal places for this currency",
+  "errorAmountInvalid": "Invalid amount: {input}",
+  "@errorAmountInvalid": {
+    "placeholders": {
+      "input": { "type": "String" }
+    }
+  },
+  "errorTransactionNotFound": "Transaction not found",
+  "errorTransferTargetNotSelected": "Select a target account",
+  "errorTransferSameAccount": "A transfer to the same account is not allowed",
+  "errorTransferTargetAmountMissing": "Target amount is missing",
+  "errorTransferTargetCurrencyMismatch": "Target currency does not match the account",
+  "errorConversionRateRequired": "An exchange rate is required for conversion",
+  "errorNoRate": "No exchange rate {from} → {to}",
+  "@errorNoRate": {
+    "placeholders": {
+      "from": { "type": "String" },
+      "to": { "type": "String" }
+    }
+  },
+  "errorAccountNotFound": "Account not found",
+  "errorLedgerAtLeastOnePosting": "A transaction needs at least one posting",
+  "errorLedgerPostingPositive": "Posting amount must be positive",
+  "errorLedgerIncomeExpenseSinglePosting": "Income and expense have exactly one posting",
+  "errorLedgerTransferTwoPostings": "A transfer has exactly two postings",
+  "errorMoneyCurrencyMismatch": "Cannot add amounts in different currencies without conversion",
+  "errorRateEmpty": "Empty exchange rate",
+  "errorRateTooPrecise": "Exchange rate precision is too high",
+  "errorRateInvalid": "Invalid exchange rate: {value}",
+  "@errorRateInvalid": {
+    "placeholders": {
+      "value": { "type": "String" }
+    }
+  },
+  "errorRateCurrencyMismatch": "Exchange rate currencies do not match the transaction",
+  "errorRecurringTransferSourceMissing": "A recurring transfer needs a source account",
+  "errorFinancialSpaceMissing": "Financial space is not created"
+}

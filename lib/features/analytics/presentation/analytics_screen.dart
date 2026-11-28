@@ -1,8 +1,10 @@
 import 'package:finance_app/features/currencies/currencies.dart';
+import 'package:finance_app/l10n/app_localizations.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:material_ui/material_ui.dart';
 
 import '../../../shared/formatters/money_formatter.dart';
+import '../../../shared/localization/error_labels.dart';
 import 'analytics_controller.dart';
 
 class AnalyticsScreen extends ConsumerWidget {
@@ -10,17 +12,19 @@ class AnalyticsScreen extends ConsumerWidget {
 
   @override
   Widget build(BuildContext context, WidgetRef ref) {
+    final l10n = AppLocalizations.of(context);
     final totals = ref.watch(analyticsProvider);
     final currencies = ref.watch(currenciesProvider);
 
     return Scaffold(
-      appBar: AppBar(title: const Text('Аналитика')),
+      appBar: AppBar(title: Text(l10n.analyticsTitle)),
       body: totals.when(
         loading: () => const Center(child: CircularProgressIndicator()),
-        error: (error, stack) => Center(child: Text('Ошибка: $error')),
+        error: (error, stack) =>
+            Center(child: Text(localizedError(error, l10n))),
         data: (items) {
           if (items.isEmpty) {
-            return const Center(child: Text('Нет расходов за текущий месяц'));
+            return Center(child: Text(l10n.analyticsNoExpenses));
           }
           final max = items.first.amountMinor;
           return ListView.separated(
@@ -39,12 +43,19 @@ class AnalyticsScreen extends ConsumerWidget {
                   Row(
                     mainAxisAlignment: MainAxisAlignment.spaceBetween,
                     children: [
-                      Expanded(child: Text(item.label)),
+                      Expanded(
+                        child: Text(
+                          item.categoryId == null
+                              ? l10n.categoryNone
+                              : item.label,
+                        ),
+                      ),
                       Text(
                         formatMinor(
                           item.amountMinor,
                           item.currencyCode,
                           digits,
+                          locale: l10n.localeName,
                         ),
                       ),
                     ],

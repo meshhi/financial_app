@@ -23,10 +23,13 @@
 
 ```bash
 flutter pub get
+flutter gen-l10n
 dart run build_runner build --delete-conflicting-outputs
 dart format .
 flutter analyze
 flutter test
 ```
+
+Локализация интерфейса описана в `docs/architecture/LOCALIZATION.md`.
 
 Все документы проекта создаются на русском языке. Технические идентификаторы, названия классов, полей, таблиц и файлов остаются на английском языке.

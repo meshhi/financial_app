@@ -9,6 +9,7 @@ import '../features/analytics/presentation/analytics_screen.dart';
 import '../features/budgets/presentation/budgets_screen.dart';
 import '../features/categories/presentation/categories_screen.dart';
 import '../features/export/presentation/export_screen.dart';
+import '../features/home/presentation/home_screen.dart';
 import '../features/recurring/presentation/recurring_screen.dart';
 import '../features/settings/presentation/settings_screen.dart';
 import '../features/transactions/presentation/overview_screen.dart';
@@ -23,8 +24,9 @@ final routerProvider = Provider<GoRouter>((ref) {
       ShellRoute(
         builder: (context, state, child) => AppShell(child: child),
         routes: [
+          GoRoute(path: '/', builder: (context, state) => const HomeScreen()),
           GoRoute(
-            path: '/',
+            path: '/overview',
             builder: (context, state) => const OverviewScreen(),
           ),
           GoRoute(
@@ -69,11 +71,19 @@ final routerProvider = Provider<GoRouter>((ref) {
             builder: (context, state) => const BudgetsScreen(),
           ),
           GoRoute(
+            path: '/plan',
+            builder: (context, state) => const BudgetsScreen(),
+          ),
+          GoRoute(
             path: '/recurring',
             builder: (context, state) => const RecurringScreen(),
           ),
           GoRoute(
             path: '/analytics',
+            builder: (context, state) => const AnalyticsScreen(),
+          ),
+          GoRoute(
+            path: '/report',
             builder: (context, state) => const AnalyticsScreen(),
           ),
           GoRoute(

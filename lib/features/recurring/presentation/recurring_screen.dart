@@ -1,6 +1,8 @@
 import 'package:finance_app/features/accounts/accounts.dart';
 import 'package:finance_app/features/currencies/currencies.dart';
+import 'package:finance_app/l10n/app_localizations.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
+import 'package:intl/intl.dart';
 import 'package:material_ui/material_ui.dart';
 
 import '../../../app/di.dart';
@@ -8,6 +10,8 @@ import '../../../core/domain/recurring.dart';
 import '../../../core/domain/transaction_kind.dart';
 import '../../../core/services/id_generator.dart';
 import '../../../shared/formatters/money_formatter.dart';
+import '../../../shared/localization/error_labels.dart';
+import '../../../shared/localization/app_labels.dart';
 import '../domain/recurring_rule.dart';
 import 'recurring_controller.dart';
 
@@ -16,22 +20,25 @@ class RecurringScreen extends ConsumerWidget {
 
   @override
   Widget build(BuildContext context, WidgetRef ref) {
+    final l10n = AppLocalizations.of(context);
     final rules = ref.watch(recurringRulesProvider);
     final currencies = ref.watch(currenciesProvider);
 
     return Scaffold(
       appBar: AppBar(
-        title: const Text('Регулярные операции'),
+        title: Text(l10n.recurringTitle),
         actions: [
           IconButton(
-            tooltip: 'Создать просроченные операции',
+            tooltip: l10n.recurringMaterializeTooltip,
             onPressed: () async {
               final created = await ref
                   .read(recurringServiceProvider)
                   .materializeDue();
               if (context.mounted) {
                 ScaffoldMessenger.of(context).showSnackBar(
-                  SnackBar(content: Text('Создано операций: $created')),
+                  SnackBar(
+                    content: Text(l10n.recurringCreatedSnackbar(created)),
+                  ),
                 );
               }
             },
@@ -45,10 +52,11 @@ class RecurringScreen extends ConsumerWidget {
       ),
       body: rules.when(
         loading: () => const Center(child: CircularProgressIndicator()),
-        error: (error, stack) => Center(child: Text('Ошибка: $error')),
+        error: (error, stack) =>
+            Center(child: Text(localizedError(error, l10n))),
         data: (items) {
           if (items.isEmpty) {
-            return const Center(child: Text('Регулярных операций пока нет'));
+            return Center(child: Text(l10n.recurringEmpty));
           }
           return ListView.separated(
             itemCount: items.length,
@@ -56,13 +64,27 @@ class RecurringScreen extends ConsumerWidget {
             itemBuilder: (context, index) {
               final rule = items[index];
               final digits = digitsFor(currencies, rule.currencyCode);
+              final nextRunDate = DateFormat.yMMMd(l10n.localeName)
+                  .format(rule.nextRunAt);
               return ListTile(
                 title: Text(
-                  '${rule.kind.label}: ${formatMinor(rule.amountMinor, rule.currencyCode, digits)}',
+                  l10n.recurringRuleTitlePattern(
+                    l10n.transactionKind(rule.kind),
+                    formatMinor(
+                      rule.amountMinor,
+                      rule.currencyCode,
+                      digits,
+                      locale: l10n.localeName,
+                    ),
+                  ),
                 ),
                 subtitle: Text(
-                  'Каждые ${rule.intervalCount} ${rule.intervalUnit.label}, '
-                  'следующий: ${rule.nextRunAt.toIso8601String().substring(0, 10)}',
+                  rule.intervalUnit == RecurringIntervalUnit.day
+                      ? l10n.recurringNextDay(rule.intervalCount, nextRunDate)
+                      : l10n.recurringNextMonth(
+                          rule.intervalCount,
+                          nextRunDate,
+                        ),
                 ),
               );
             },
@@ -73,6 +95,7 @@ class RecurringScreen extends ConsumerWidget {
   }
 
   Future<void> _showAddDialog(BuildContext context, WidgetRef ref) async {
+    final l10n = AppLocalizations.of(context);
     final amountController = TextEditingController(text: '0');
     final intervalController = TextEditingController(text: '1');
     var kind = TransactionKind.expense;
@@ -86,7 +109,7 @@ class RecurringScreen extends ConsumerWidget {
     final result = await showDialog<bool>(
       context: context,
       builder: (context) => AlertDialog(
-        title: const Text('Новое правило'),
+        title: Text(l10n.recurringNewRuleTitle),
         content: SingleChildScrollView(
           child: Column(
             mainAxisSize: MainAxisSize.min,
@@ -94,7 +117,9 @@ class RecurringScreen extends ConsumerWidget {
               TextField(
                 controller: amountController,
                 keyboardType: TextInputType.number,
-                decoration: InputDecoration(labelText: 'Сумма, $currency'),
+                decoration: InputDecoration(
+                  labelText: l10n.recurringAmountLabel(currency),
+                ),
               ),
               const SizedBox(height: 8),
               DropdownButton<String?>(
@@ -114,33 +139,37 @@ class RecurringScreen extends ConsumerWidget {
               TextField(
                 controller: intervalController,
                 keyboardType: TextInputType.number,
-                decoration: const InputDecoration(labelText: 'Интервал'),
+                decoration: InputDecoration(
+                  labelText: l10n.recurringIntervalLabel,
+                ),
               ),
               const SizedBox(height: 8),
               DropdownButton<TransactionKind>(
                 value: kind,
-                items: const [
+                items: [
                   DropdownMenuItem(
                     value: TransactionKind.income,
-                    child: Text('Доход'),
+                    child: Text(l10n.transactionKind(TransactionKind.income)),
                   ),
                   DropdownMenuItem(
                     value: TransactionKind.expense,
-                    child: Text('Расход'),
+                    child: Text(l10n.transactionKind(TransactionKind.expense)),
                   ),
                 ],
                 onChanged: (value) => kind = value ?? kind,
               ),
               DropdownButton<RecurringIntervalUnit>(
                 value: unit,
-                items: const [
+                items: [
                   DropdownMenuItem(
                     value: RecurringIntervalUnit.day,
-                    child: Text('дней'),
+                    child: Text(l10n.recurringUnit(RecurringIntervalUnit.day)),
                   ),
                   DropdownMenuItem(
                     value: RecurringIntervalUnit.month,
-                    child: Text('месяцев'),
+                    child: Text(
+                      l10n.recurringUnit(RecurringIntervalUnit.month),
+                    ),
                   ),
                 ],
                 onChanged: (value) => unit = value ?? unit,
@@ -151,18 +180,32 @@ class RecurringScreen extends ConsumerWidget {
         actions: [
           TextButton(
             onPressed: () => Navigator.pop(context, false),
-            child: const Text('Отмена'),
+            child: Text(l10n.commonCancel),
           ),
           FilledButton(
             onPressed: () => Navigator.pop(context, true),
-            child: const Text('Сохранить'),
+            child: Text(l10n.commonSave),
           ),
         ],
       ),
     );
     if (result != true || !context.mounted || accountId == null) return;
 
-    final amount = parseAmount(amountController.text, digits);
+    late final BigInt amount;
+    try {
+      amount = parseAmount(
+        amountController.text,
+        digits,
+        locale: l10n.localeName,
+      );
+    } on AmountParseException catch (error) {
+      if (context.mounted) {
+        ScaffoldMessenger.of(context)
+            .showSnackBar(SnackBar(content: Text(error.message(l10n))));
+      }
+      return;
+    }
+
     final interval = int.tryParse(intervalController.text) ?? 1;
     final now = DateTime.now().toUtc();
     await ref

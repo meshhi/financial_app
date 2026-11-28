@@ -1,0 +1,289 @@
+{
+  "@@locale": "ru",
+  "appTitle": "Finance App",
+
+  "commonBack": "Назад",
+  "commonRetry": "Повторить",
+  "commonSave": "Сохранить",
+  "commonCancel": "Отмена",
+  "commonAdd": "Добавить",
+  "commonDelete": "Удалить",
+  "commonName": "Название",
+  "commonNote": "Примечание",
+  "commonCurrency": "Валюта",
+  "commonCalculating": "Расчет...",
+  "commonError": "Ошибка",
+  "commonErrorWithDetails": "Ошибка: {error}",
+  "@commonErrorWithDetails": {
+    "placeholders": {
+      "error": { "type": "String" }
+    }
+  },
+  "commonEmptyValue": "—",
+  "commonAddTransaction": "Добавить операцию",
+
+  "offlineMessage": "Нет подключения. Доступны локальные данные.",
+  "periodSelectTooltip": "Выбрать период",
+
+  "navHome": "Главная",
+  "navReport": "Отчет",
+  "navPlan": "План",
+  "navSettings": "Настройки",
+
+  "languageSystem": "Системный",
+  "languageRussian": "Русский",
+  "languageEnglish": "English",
+  "themeSystem": "Системная",
+  "themeLight": "Светлая",
+  "themeDark": "Темная",
+
+  "transactionKindIncome": "Доход",
+  "transactionKindExpense": "Расход",
+  "transactionKindTransfer": "Перевод",
+
+  "accountTypeCash": "Наличные",
+  "accountTypeBank": "Банковский счет",
+  "accountTypeSavings": "Накопительный счет",
+  "accountTypeCreditCard": "Кредитная карта",
+  "accountTypeDebtOwedByMe": "Долг",
+  "accountTypeDebtOwedToMe": "Долг мне",
+  "accountTypeOther": "Другой счет",
+
+  "homeCurrentBalance": "Текущий баланс",
+  "homeDeltaForPeriod": "{amount} за период",
+  "@homeDeltaForPeriod": {
+    "placeholders": {
+      "amount": { "type": "String" }
+    }
+  },
+  "homeBalanceError": "Не удалось рассчитать баланс",
+  "homeUnconvertedWarning": "{count, plural, =0{Нет курсов валют} one{Без курса: {count} запись} few{Без курса: {count} записи} many{Без курса: {count} записей} other{Без курса: {count} записи}}",
+  "@homeUnconvertedWarning": {
+    "placeholders": {
+      "count": { "type": "int" }
+    }
+  },
+  "homeNotificationsTooltip": "Уведомления",
+  "homeProfileSemantic": "Профиль",
+  "homeNotificationsEmpty": "Уведомлений пока нет",
+  "homeAccountsExpandSaveError": "Не удалось сохранить состояние раздела",
+
+  "homeYourMoneyTitle": "Мои деньги",
+  "homeYourMoneyInfo": "Доходы и расходы за выбранный период",
+  "homeDetailsAction": "Подробнее",
+  "homeIncome": "Доходы",
+  "homeExpenses": "Расходы",
+  "homeSummaryError": "Не удалось рассчитать доходы и расходы",
+  "homeSummaryErrorDetails": "Проверьте данные и повторите попытку.",
+
+  "homeActiveAccountsTitle": "Активные счета",
+  "homeAccountsError": "Не удалось загрузить счета",
+  "homeAccountsErrorDetails": "Данные остаются локально, попробуйте еще раз.",
+  "homeAccountsEmptyTitle": "Счетов пока нет",
+  "homeAccountsEmptyMessage": "Добавьте первый счет, чтобы видеть остатки.",
+  "homeAddAccountAction": "Добавить счет",
+  "homeAllAccountsAction": "Все счета",
+  "accountTypeCurrencySubtitle": "{type} · {currency}",
+  "@accountTypeCurrencySubtitle": {
+    "placeholders": {
+      "type": { "type": "String" },
+      "currency": { "type": "String" }
+    }
+  },
+
+  "homeTransactionsTitle": "Операции",
+  "homeTransactionsError": "Не удалось загрузить операции",
+  "homeTransactionsErrorDetails": "Повторите попытку, данные хранятся локально.",
+  "homeTransactionsEmptyMessage": "Добавьте доход или расход, чтобы увидеть историю.",
+  "homeAddTransactionAction": "Добавить операцию",
+  "homeAllTransactionsAction": "Все операции",
+
+  "dateToday": "Сегодня",
+  "dateYesterday": "Вчера",
+
+  "addSheetTitle": "Новая операция",
+  "addSheetSubtitle": "Выберите, что хотите добавить",
+  "addSheetIncomeSubtitle": "Поступление на счет",
+  "addSheetExpenseSubtitle": "Списание со счета",
+  "addSheetTransferSubtitle": "Между своими счетами",
+
+  "accountsTitle": "Счета",
+  "accountsEmptyMessage": "Пока нет счетов. Добавьте первый счет.",
+  "accountNewTitle": "Новый счет",
+  "accountEditTitle": "Редактирование счета",
+  "accountDetailsTitle": "Детали счета",
+  "accountNotFound": "Счет не найден",
+  "accountNameRequired": "Введите название счета",
+  "accountTypeLabel": "Тип счета",
+  "accountInitialBalanceLabel": "Начальный остаток",
+  "accountDebtAmountLabel": "Сумма долга",
+
+  "transactionsTitle": "Операции",
+  "transactionsEmpty": "Операций пока нет",
+  "transactionNewTitle": "Новая операция",
+  "transactionEditTitle": "Редактирование операции",
+  "transactionKindLabel": "Тип операции",
+  "accountLabel": "Счет",
+  "accountTargetLabel": "Счет получателя",
+  "transactionAmountLabel": "Сумма, {currency}",
+  "@transactionAmountLabel": {
+    "placeholders": {
+      "currency": { "type": "String" }
+    }
+  },
+  "transactionTargetAmountLabel": "Сумма получателя, {currency}",
+  "@transactionTargetAmountLabel": {
+    "placeholders": {
+      "currency": { "type": "String" }
+    }
+  },
+  "categoryLabel": "Категория",
+  "categoryNone": "Без категории",
+  "transactionDateLabel": "Дата: {date}",
+  "@transactionDateLabel": {
+    "placeholders": {
+      "date": { "type": "String" }
+    }
+  },
+  "transactionSelectAccount": "Выберите счет",
+  "transactionSelectTargetAccount": "Выберите счет получателя",
+
+  "overviewTitle": "Обзор",
+  "overviewQuickActionsTitle": "Быстрые действия",
+  "overviewBalancesByCurrencyTitle": "Остатки по валютам",
+  "overviewEmptyBalances": "Добавьте счет, чтобы увидеть финансовую картину",
+
+  "categoriesTitle": "Категории",
+  "categoriesEmpty": "Категорий пока нет",
+  "categoryNewTitle": "Новая категория",
+
+  "budgetsTitle": "Бюджеты",
+  "budgetsEmptyForMonth": "Бюджетов на {month} нет",
+  "@budgetsEmptyForMonth": {
+    "placeholders": {
+      "month": { "type": "String" }
+    }
+  },
+  "budgetAllExpenses": "Все расходы",
+  "budgetSpentOf": "Потрачено {spent} из {limit}",
+  "@budgetSpentOf": {
+    "placeholders": {
+      "spent": { "type": "String" },
+      "limit": { "type": "String" }
+    }
+  },
+  "budgetNewTitle": "Новый бюджет",
+  "budgetLimitLabel": "Лимит, {currency}",
+  "@budgetLimitLabel": {
+    "placeholders": {
+      "currency": { "type": "String" }
+    }
+  },
+
+  "recurringTitle": "Регулярные операции",
+  "recurringMaterializeTooltip": "Создать просроченные операции",
+  "recurringCreatedSnackbar": "{count, plural, =0{Операции не созданы} one{Создана {count} операция} few{Создано {count} операции} many{Создано {count} операций} other{Создано {count} операции}}",
+  "@recurringCreatedSnackbar": {
+    "placeholders": {
+      "count": { "type": "int" }
+    }
+  },
+  "recurringEmpty": "Регулярных операций пока нет",
+  "recurringRuleTitlePattern": "{kind}: {amount}",
+  "@recurringRuleTitlePattern": {
+    "placeholders": {
+      "kind": { "type": "String" },
+      "amount": { "type": "String" }
+    }
+  },
+  "recurringNextDay": "{count, plural, one{Каждый день, следующий: {date}} few{Каждые {count} дня, следующий: {date}} many{Каждые {count} дней, следующий: {date}} other{Каждые {count} дня, следующий: {date}}}",
+  "@recurringNextDay": {
+    "placeholders": {
+      "count": { "type": "int" },
+      "date": { "type": "String" }
+    }
+  },
+  "recurringNextMonth": "{count, plural, one{Каждый месяц, следующий: {date}} few{Каждые {count} месяца, следующий: {date}} many{Каждые {count} месяцев, следующий: {date}} other{Каждые {count} месяца, следующий: {date}}}",
+  "@recurringNextMonth": {
+    "placeholders": {
+      "count": { "type": "int" },
+      "date": { "type": "String" }
+    }
+  },
+  "recurringNewRuleTitle": "Новое правило",
+  "recurringAmountLabel": "Сумма, {currency}",
+  "@recurringAmountLabel": {
+    "placeholders": {
+      "currency": { "type": "String" }
+    }
+  },
+  "recurringIntervalLabel": "Интервал",
+  "recurringUnitDay": "день",
+  "recurringUnitMonth": "месяц",
+  "recurringUnitDays": "дней",
+  "recurringUnitMonths": "месяцев",
+  "recurringAutoNote": "Регулярная операция",
+
+  "settingsTitle": "Настройки",
+  "settingsGeneralSection": "Основное",
+  "settingsDefaultCurrencyLabel": "Валюта по умолчанию",
+  "settingsThemeLabel": "Тема",
+  "settingsLanguageLabel": "Язык",
+  "settingsDirectoriesSection": "Справочники",
+  "settingsSavedSnackbar": "Настройки сохранены",
+
+  "analyticsTitle": "Аналитика",
+  "analyticsNoExpenses": "Нет расходов за текущий месяц",
+
+  "exportTitle": "Экспорт данных",
+  "exportShowCsvTooltip": "Показать CSV",
+  "exportShowJsonTooltip": "Показать JSON",
+  "exportDescription": "Экспорт включает счета, категории, операции, бюджеты, регулярные правила и справочник валют. Денежные суммы выгружаются в минимальных денежных единицах без потери точности.",
+  "exportPreparing": "Подготовка...",
+  "exportPrepareButton": "Подготовить выгрузку",
+  "exportError": "Не удалось подготовить выгрузку: {error}",
+  "@exportError": {
+    "placeholders": {
+      "error": { "type": "String" }
+    }
+  },
+
+  "errorAmountEmpty": "Введите сумму",
+  "errorAmountTooManyDecimals": "Слишком много знаков после запятой для валюты",
+  "errorAmountInvalid": "Некорректная сумма: {input}",
+  "@errorAmountInvalid": {
+    "placeholders": {
+      "input": { "type": "String" }
+    }
+  },
+  "errorTransactionNotFound": "Операция не найдена",
+  "errorTransferTargetNotSelected": "Для перевода не выбран счет получателя",
+  "errorTransferSameAccount": "Перевод между одним и тем же счетом запрещен",
+  "errorTransferTargetAmountMissing": "Не указана сумма на счете получателя",
+  "errorTransferTargetCurrencyMismatch": "Валюта получателя не совпадает с валютой счета",
+  "errorConversionRateRequired": "Для конвертации необходимо указать курс",
+  "errorNoRate": "Нет курса {from} → {to}",
+  "@errorNoRate": {
+    "placeholders": {
+      "from": { "type": "String" },
+      "to": { "type": "String" }
+    }
+  },
+  "errorAccountNotFound": "Счет не найден",
+  "errorLedgerAtLeastOnePosting": "У операции должна быть хотя бы одна проводка",
+  "errorLedgerPostingPositive": "Сумма проводки должна быть положительной",
+  "errorLedgerIncomeExpenseSinglePosting": "Доход и расход имеют ровно одну проводку",
+  "errorLedgerTransferTwoPostings": "Перевод имеет ровно две проводки",
+  "errorMoneyCurrencyMismatch": "Нельзя складывать суммы в разных валютах без конвертации",
+  "errorRateEmpty": "Пустое значение курса",
+  "errorRateTooPrecise": "Слишком высокая точность курса",
+  "errorRateInvalid": "Некорректное значение курса: {value}",
+  "@errorRateInvalid": {
+    "placeholders": {
+      "value": { "type": "String" }
+    }
+  },
+  "errorRateCurrencyMismatch": "Курс не соответствует валютам операции",
+  "errorRecurringTransferSourceMissing": "У правила перевода не указан счет источник",
+  "errorFinancialSpaceMissing": "Финансовое пространство не создано"
+}

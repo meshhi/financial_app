@@ -64,7 +64,9 @@ class AnalyticsService {
         .map(
           (entry) => CategoryTotal(
             entry.key,
-            labelById[entry.key] ?? 'Без категории',
+            // Подпись для удаленной категории подставляется в UI по categoryId,
+            // чтобы доменный сервис не зависел от локализации.
+            labelById[entry.key] ?? '',
             entry.value,
             currencyCode,
           ),

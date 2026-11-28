@@ -74,7 +74,7 @@ class AppDatabase extends _$AppDatabase {
     await into(settings)
         .insert(SettingsCompanion.insert(key: 'themeMode', value: 'system'));
     await into(settings)
-        .insert(SettingsCompanion.insert(key: 'locale', value: 'ru'));
+        .insert(SettingsCompanion.insert(key: 'locale', value: 'system'));
   }
 }
 
