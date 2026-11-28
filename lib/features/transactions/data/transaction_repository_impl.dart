@@ -91,7 +91,14 @@ class TransactionRepositoryImpl implements TransactionRepository {
 
   @override
   Future<void> delete(String id) async {
-    await (_db.delete(_db.transactions)..where((t) => t.id.equals(id))).go();
+    // Проводки хранят внешний ключ на операцию, поэтому удаление должно быть
+    // атомарным: сначала удаляем проводки, затем саму операцию.
+    await _db.transaction(() async {
+      await (_db.delete(
+        _db.postings,
+      )..where((p) => p.transactionId.equals(id))).go();
+      await (_db.delete(_db.transactions)..where((t) => t.id.equals(id))).go();
+    });
   }
 
   Future<List<TransactionRecord>> _assemble(List<TransactionRow> rows) async {

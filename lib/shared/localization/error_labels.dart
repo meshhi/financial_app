@@ -57,6 +57,9 @@ String localizedError(Object error, AppLocalizations l10n) {
       l10n.errorMoneyCurrencyMismatch,
     'У правила перевода не указан счет источник' =>
       l10n.errorRecurringTransferSourceMissing,
+    'Financial space is not created' => l10n.errorFinancialSpaceMissing,
+    'Некорректный период бюджета' => l10n.errorBudgetPeriodInvalid,
+    'Бюджет не найден' => l10n.errorBudgetNotFound,
     _ => l10n.commonErrorWithDetails(message),
   };
 }

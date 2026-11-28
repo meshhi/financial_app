@@ -9,6 +9,8 @@ import '../../../core/domain/transaction_kind.dart';
 import '../../../core/services/id_generator.dart';
 import '../../../shared/localization/app_labels.dart';
 import '../../../shared/localization/error_labels.dart';
+import '../../../shared/ui/sheet_text_field.dart';
+import '../../../shared/ui/user_feedback.dart';
 
 class CategoriesScreen extends ConsumerWidget {
   const CategoriesScreen({super.key});
@@ -84,14 +86,9 @@ class CategoriesScreen extends ConsumerWidget {
             mainAxisSize: MainAxisSize.min,
             crossAxisAlignment: CrossAxisAlignment.stretch,
             children: [
-              TextField(
+              SheetTextField(
                 controller: nameController,
-                decoration: InputDecoration(
-                  labelText: l10n.commonName,
-                  border: const OutlineInputBorder(
-                    borderRadius: appControlRadius,
-                  ),
-                ),
+                label: l10n.commonName,
                 autofocus: true,
               ),
               const SizedBox(height: AppSpacing.md),
@@ -121,27 +118,33 @@ class CategoriesScreen extends ConsumerWidget {
         ),
       ),
     );
-    if (result != true || !context.mounted) {
-      nameController.dispose();
+    if (result != true || !context.mounted) return;
+    final name = nameController.text.trim();
+    if (name.isEmpty) {
+      ScaffoldMessenger.of(context)
+          .showSnackBar(SnackBar(content: Text(l10n.categoryNameRequired)));
       return;
     }
-    final name = nameController.text.trim();
-    nameController.dispose();
-    if (name.isEmpty) return;
+    final spaceId = await activeSpaceIdOrError(context, ref, l10n);
+    if (spaceId == null) return;
+
     final now = DateTime.now().toUtc();
-    final spaceId = ref.read(settingsProvider).value?.activeSpaceId ?? '';
-    await ref
-        .read(categoryRepositoryProvider)
-        .upsert(
-          Category(
-            id: const IdGenerator().next(),
-            spaceId: spaceId,
-            name: name,
-            kind: kind,
-            createdAt: now,
-            updatedAt: now,
-          ),
-        );
+    try {
+      await ref
+          .read(categoryRepositoryProvider)
+          .upsert(
+            Category(
+              id: const IdGenerator().next(),
+              spaceId: spaceId,
+              name: name,
+              kind: kind,
+              createdAt: now,
+              updatedAt: now,
+            ),
+          );
+    } catch (error) {
+      if (context.mounted) showLocalizedError(context, error, l10n);
+    }
   }
 }
 

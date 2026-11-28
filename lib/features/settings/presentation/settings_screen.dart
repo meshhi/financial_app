@@ -206,12 +206,12 @@ class _SettingsScreenState extends ConsumerState<SettingsScreen> {
           code,
       selected: _currency,
     );
-    if (picked != null) {
-      setState(() => _currency = picked);
-    }
+    if (picked == null || !mounted) return;
+    setState(() => _currency = picked);
   }
 
   Future<void> _onLanguageChanged(AppLanguage language) async {
+    final previous = _language;
     setState(() => _language = language);
     final current = ref.read(settingsProvider).value;
     if (current == null) return;
@@ -222,15 +222,19 @@ class _SettingsScreenState extends ConsumerState<SettingsScreen> {
       ref.invalidate(settingsProvider);
     } catch (error) {
       if (!mounted) return;
-      setState(
-        () => _saveError = localizedError(error, AppLocalizations.of(context)),
-      );
+      setState(() {
+        _language = previous;
+        _saveError = localizedError(error, AppLocalizations.of(context));
+      });
     }
   }
 
   Future<void> _save() async {
     final current = ref.read(settingsProvider).value;
     if (current == null) return;
+    final previousCurrency = _currency;
+    final previousTheme = _themeMode;
+    final previousLanguage = _language;
     setState(() {
       _saving = true;
       _saveError = null;
@@ -256,6 +260,9 @@ class _SettingsScreenState extends ConsumerState<SettingsScreen> {
     } catch (error) {
       if (mounted) {
         setState(() {
+          _currency = previousCurrency;
+          _themeMode = previousTheme;
+          _language = previousLanguage;
           _saveError = localizedError(error, AppLocalizations.of(context));
         });
       }

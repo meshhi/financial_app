@@ -22,3 +22,9 @@ class InvariantFailure extends FinanceFailure {
 class NotFoundFailure extends FinanceFailure {
   const NotFoundFailure(super.message);
 }
+
+/// Активное финансовое пространство отсутствует или не было загружено.
+class FinancialSpaceMissingFailure extends FinanceFailure {
+  const FinancialSpaceMissingFailure()
+    : super('Financial space is not created');
+}

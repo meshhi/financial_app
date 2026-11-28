@@ -161,6 +161,7 @@
   "categoriesLoadError": "Could not load categories",
   "categoriesEmpty": "No categories yet",
   "categoryNewTitle": "New category",
+  "categoryNameRequired": "Enter a category name",
 
   "budgetsTitle": "Budgets",
   "budgetsEmptyForMonth": "No budgets for {month}",
@@ -317,5 +318,8 @@
   },
   "errorRateCurrencyMismatch": "Exchange rate currencies do not match the transaction",
   "errorRecurringTransferSourceMissing": "A recurring transfer needs a source account",
-  "errorFinancialSpaceMissing": "Financial space is not created"
+  "errorFinancialSpaceMissing": "Financial space is not created",
+  "errorAmountPositive": "Amount must be greater than zero",
+  "errorBudgetPeriodInvalid": "Invalid budget period",
+  "errorBudgetNotFound": "Budget not found"
 }

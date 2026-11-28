@@ -15,6 +15,7 @@ import '../../../core/domain/transaction_kind.dart';
 import '../../../shared/formatters/money_formatter.dart';
 import '../../../shared/localization/app_labels.dart';
 import '../../../shared/localization/error_labels.dart';
+import '../../../shared/ui/user_feedback.dart';
 import '../domain/transaction_draft.dart';
 
 class TransactionEditorScreen extends ConsumerStatefulWidget {
@@ -46,6 +47,14 @@ class _TransactionEditorScreenState
   String? _categoryId;
   DateTime _occurredAt = DateTime.now();
   String? _spaceId;
+  String? _sourceAccountCurrency;
+  String? _targetAccountCurrency;
+  ExactRate? _savedRate;
+  String? _originalSourceText;
+  String? _originalTargetText;
+  String? _originalSourceAccountId;
+  String? _originalTargetAccountId;
+  TransactionKind? _originalKind;
   bool _initialized = false;
 
   @override
@@ -71,48 +80,86 @@ class _TransactionEditorScreenState
     final targetPosting = record.postings.length > 1
         ? record.postings[1]
         : null;
+    // Историческая валюта и курс хранятся в записи операции, а не выводятся
+    // из валюты счета: иначе повторное сохранение меняет сумму операции.
+    final sourceCurrency =
+        record.sourceCurrencyCode ?? sourcePosting?.currencyCode ?? 'RUB';
+    final sourceMinor =
+        sourcePosting?.sourceAmountMinor ?? sourcePosting?.amountMinor;
+    final targetCurrency = targetPosting?.currencyCode ?? sourceCurrency;
+    final accountCurrency = sourcePosting?.currencyCode ?? sourceCurrency;
+    ExactRate? savedRate;
+    if (record.rateValue != null &&
+        record.rateScale != null &&
+        sourcePosting != null) {
+      savedRate = ExactRate(
+        fromCode: sourceCurrency,
+        toCode: record.kind == TransactionKind.transfer
+            ? targetCurrency
+            : accountCurrency,
+        value: record.rateValue!,
+        scale: record.rateScale!,
+      );
+    }
     setState(() {
       _kind = record.kind;
       _sourceAccountId = sourcePosting?.accountId;
       _targetAccountId = targetPosting?.accountId;
-      _sourceCurrency = sourcePosting?.currencyCode ?? 'RUB';
-      _targetCurrency = targetPosting?.currencyCode ?? 'RUB';
+      _sourceCurrency = sourceCurrency;
+      _targetCurrency = targetCurrency;
+      _sourceAccountCurrency = accountCurrency;
+      _targetAccountCurrency = targetPosting != null ? targetCurrency : null;
+      _savedRate = savedRate;
       _categoryId = record.categoryId;
       _occurredAt = record.occurredAt;
       _noteController.text = record.note ?? '';
       _spaceId = record.spaceId;
-      if (sourcePosting != null) {
-        _amountController.text = _minorToString(
-          sourcePosting.amountMinor,
-          _sourceCurrency,
-        );
+      if (sourceMinor != null) {
+        _amountController.text = _minorToString(sourceMinor, sourceCurrency);
       }
       if (targetPosting != null) {
         _targetAmountController.text = _minorToString(
           targetPosting.amountMinor,
-          _targetCurrency,
+          targetCurrency,
         );
       }
+      _originalSourceText = _amountController.text;
+      _originalTargetText = _targetAmountController.text;
+      _originalSourceAccountId = _sourceAccountId;
+      _originalTargetAccountId = _targetAccountId;
+      _originalKind = record.kind;
     });
   }
 
   @override
   Widget build(BuildContext context) {
-    final accounts = ref.watch(accountBalancesProvider).value ?? const [];
-    final categories = ref.watch(categoriesProvider).value ?? const [];
+    final accountsAsync = ref.watch(accountBalancesProvider);
+    final categoriesAsync = ref.watch(categoriesProvider);
     final settings = ref.watch(settingsProvider);
+    final accounts = accountsAsync.value ?? const [];
+    final categories = categoriesAsync.value ?? const [];
     final l10n = AppLocalizations.of(context);
 
-    if (!_initialized) {
+    // Инициализация должна ждать загрузки счетов и настроек: иначе редактор
+    // запоминает пустой список счетов и сохраняет операцию без счёта.
+    if (!_initialized && accountsAsync.hasValue && settings.hasValue) {
       _initialized = true;
       _spaceId = settings.value?.activeSpaceId;
+      if (widget.transactionId == null) {
+        if (accounts.isNotEmpty) {
+          _sourceAccountId ??= accounts.first.account.id;
+          _sourceCurrency = accounts.first.account.currencyCode;
+        }
+        if (accounts.length > 1) {
+          _targetAccountId ??= accounts[1].account.id;
+          _targetCurrency = accounts[1].account.currencyCode;
+        }
+      }
       if (accounts.isNotEmpty) {
-        _sourceAccountId ??= accounts.first.account.id;
-        _sourceCurrency = accounts.first.account.currencyCode;
+        _sourceAccountCurrency ??= accounts.first.account.currencyCode;
       }
       if (accounts.length > 1) {
-        _targetAccountId ??= accounts[1].account.id;
-        _targetCurrency = accounts[1].account.currencyCode;
+        _targetAccountCurrency ??= accounts[1].account.currencyCode;
       }
       _loadExisting();
     }
@@ -144,6 +191,7 @@ class _TransactionEditorScreenState
               crossAxisAlignment: CrossAxisAlignment.stretch,
               children: [
                 DropdownButtonFormField<TransactionKind>(
+                  isExpanded: true,
                   initialValue: _kind,
                   decoration: _fieldDecoration(l10n.transactionKindLabel),
                   items: TransactionKind.values
@@ -161,6 +209,7 @@ class _TransactionEditorScreenState
                 ),
                 const SizedBox(height: AppSpacing.md),
                 DropdownButtonFormField<String>(
+                  isExpanded: true,
                   initialValue: _sourceAccountId,
                   decoration: _fieldDecoration(l10n.accountLabel),
                   items: accounts
@@ -178,11 +227,14 @@ class _TransactionEditorScreenState
                         .firstOrNull;
                     _sourceCurrency =
                         account?.account.currencyCode ?? _sourceCurrency;
+                    _sourceAccountCurrency =
+                        account?.account.currencyCode ?? _sourceAccountCurrency;
                   }),
                 ),
                 if (_kind == TransactionKind.transfer) ...[
                   const SizedBox(height: AppSpacing.md),
                   DropdownButtonFormField<String>(
+                    isExpanded: true,
                     initialValue: _targetAccountId,
                     decoration: _fieldDecoration(l10n.accountTargetLabel),
                     items: accounts
@@ -200,6 +252,9 @@ class _TransactionEditorScreenState
                           .firstOrNull;
                       _targetCurrency =
                           account?.account.currencyCode ?? _targetCurrency;
+                      _targetAccountCurrency =
+                          account?.account.currencyCode ??
+                          _targetAccountCurrency;
                     }),
                   ),
                   const SizedBox(height: AppSpacing.md),
@@ -222,6 +277,7 @@ class _TransactionEditorScreenState
                 if (_kind != TransactionKind.transfer) ...[
                   const SizedBox(height: AppSpacing.md),
                   DropdownButtonFormField<String?>(
+                    isExpanded: true,
                     initialValue: _categoryId,
                     decoration: _fieldDecoration(l10n.categoryLabel),
                     items: [
@@ -281,9 +337,8 @@ class _TransactionEditorScreenState
       firstDate: DateTime(2000),
       lastDate: DateTime(2100),
     );
-    if (picked != null) {
-      setState(() => _occurredAt = picked);
-    }
+    if (picked == null || !mounted) return;
+    setState(() => _occurredAt = picked);
   }
 
   Future<void> _save() async {
@@ -298,9 +353,13 @@ class _TransactionEditorScreenState
         sourceDigits,
         locale: l10n.localeName,
       );
-    } on AmountParseException catch (e) {
+    } on AmountParseException catch (error) {
+      showLocalizedError(context, error, l10n);
+      return;
+    }
+    if (sourceMinor <= BigInt.zero) {
       ScaffoldMessenger.of(context)
-          .showSnackBar(SnackBar(content: Text(e.message(l10n))));
+          .showSnackBar(SnackBar(content: Text(l10n.errorAmountPositive)));
       return;
     }
 
@@ -317,7 +376,6 @@ class _TransactionEditorScreenState
     }
 
     Money? targetAmount;
-    ExactRate? rate;
     if (_kind == TransactionKind.transfer) {
       final BigInt targetMinor;
       try {
@@ -326,25 +384,46 @@ class _TransactionEditorScreenState
           targetDigits,
           locale: l10n.localeName,
         );
-      } on AmountParseException catch (e) {
+      } on AmountParseException catch (error) {
+        showLocalizedError(context, error, l10n);
+        return;
+      }
+      if (targetMinor <= BigInt.zero) {
         ScaffoldMessenger.of(context)
-            .showSnackBar(SnackBar(content: Text(e.message(l10n))));
+            .showSnackBar(SnackBar(content: Text(l10n.errorAmountPositive)));
         return;
       }
       targetAmount = Money(targetMinor, _targetCurrency);
-      if (_sourceCurrency != _targetCurrency && sourceMinor > BigInt.zero) {
-        rate = ExactRate(
-          fromCode: _sourceCurrency,
-          toCode: _targetCurrency,
-          value: targetMinor * BigInt.from(10).pow(9) ~/ sourceMinor,
-          scale: 9,
-        );
-      }
     }
+
+    final unchanged = _isUnchangedEdit();
+    final rateTargetCurrency = _kind == TransactionKind.transfer
+        ? _targetCurrency
+        : (_sourceAccountCurrency ?? _sourceCurrency);
+    ExactRate? rate;
+    if (unchanged &&
+        _savedRate != null &&
+        _savedRate!.fromCode == _sourceCurrency &&
+        _savedRate!.toCode == rateTargetCurrency) {
+      rate = _savedRate;
+    } else if (_kind == TransactionKind.transfer &&
+        _sourceCurrency != _targetCurrency) {
+      rate = ExactRate(
+        fromCode: _sourceCurrency,
+        toCode: _targetCurrency,
+        value:
+            targetAmount!.minorAmount * BigInt.from(10).pow(9) ~/ sourceMinor,
+        scale: 9,
+      );
+    }
+
+    final spaceId =
+        _spaceId ?? (await activeSpaceIdOrError(context, ref, l10n));
+    if (spaceId == null || spaceId.isEmpty) return;
 
     final draft = TransactionDraft(
       kind: _kind,
-      spaceId: _spaceId ?? settingsSpaceId(),
+      spaceId: spaceId,
       sourceAccountId: _sourceAccountId!,
       targetAccountId: _kind == TransactionKind.transfer
           ? _targetAccountId
@@ -367,13 +446,20 @@ class _TransactionEditorScreenState
         await service.edit(widget.transactionId!, draft);
       }
     } catch (error) {
-      if (mounted) {
-        ScaffoldMessenger.of(context)
-            .showSnackBar(SnackBar(content: Text(localizedError(error, l10n))));
-      }
+      if (mounted) showLocalizedError(context, error, l10n);
       return;
     }
     if (mounted) context.go('/transactions');
+  }
+
+  bool _isUnchangedEdit() {
+    return widget.transactionId != null &&
+        _originalKind == _kind &&
+        _originalSourceAccountId == _sourceAccountId &&
+        _originalTargetAccountId == _targetAccountId &&
+        _originalSourceText == _amountController.text &&
+        (_kind != TransactionKind.transfer ||
+            _originalTargetText == _targetAmountController.text);
   }
 
   Future<void> _delete() async {
@@ -390,14 +476,6 @@ class _TransactionEditorScreenState
       return;
     }
     if (mounted) context.go('/transactions');
-  }
-
-  String settingsSpaceId() {
-    final spaceId = ref.read(settingsProvider).value?.activeSpaceId;
-    if (spaceId == null || spaceId.isEmpty) {
-      throw StateError(AppLocalizations.of(context).errorFinancialSpaceMissing);
-    }
-    return spaceId;
   }
 
   String _minorToString(BigInt minor, String code) {

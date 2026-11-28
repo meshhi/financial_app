@@ -77,10 +77,15 @@ class TransactionListItem extends StatelessWidget {
             ),
           ),
           const SizedBox(width: AppSpacing.sm),
-          Text(
-            amount ?? l10n.commonEmptyValue,
-            style: AppTypography.amount.copyWith(
-              color: amountColor ?? colors.textPrimary,
+          Flexible(
+            child: Text(
+              amount ?? l10n.commonEmptyValue,
+              maxLines: 1,
+              overflow: TextOverflow.ellipsis,
+              textAlign: TextAlign.end,
+              style: AppTypography.amount.copyWith(
+                color: amountColor ?? colors.textPrimary,
+              ),
             ),
           ),
         ],

@@ -29,10 +29,14 @@ class AppBottomSheet extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     final colors = context.appColors;
+    final screenHeight = MediaQuery.sizeOf(context).height;
+    final availableHeight =
+        screenHeight - MediaQuery.viewInsetsOf(context).bottom;
+    // При открытой клавиатуре шторка должна помещаться в оставшееся место.
+    final maxHeight =
+        (availableHeight > 0 ? availableHeight : screenHeight) * 0.9;
     return ConstrainedBox(
-      constraints: BoxConstraints(
-        maxHeight: MediaQuery.sizeOf(context).height * 0.9,
-      ),
+      constraints: BoxConstraints(maxHeight: maxHeight),
       child: DecoratedBox(
         decoration: BoxDecoration(
           color: colors.surface,

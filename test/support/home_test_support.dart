@@ -32,12 +32,18 @@ class FakeSettingsRepository implements SettingsRepository {
 
   AppSettings value;
   int saveCount = 0;
+  Object? loadError;
+  Object? saveError;
 
   @override
-  Future<AppSettings> load() async => value;
+  Future<AppSettings> load() async {
+    if (loadError != null) throw loadError!;
+    return value;
+  }
 
   @override
   Future<void> save(AppSettings settings) async {
+    if (saveError != null) throw saveError!;
     value = settings;
     saveCount++;
   }

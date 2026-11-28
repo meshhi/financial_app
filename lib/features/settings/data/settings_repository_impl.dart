@@ -15,9 +15,9 @@ class SettingsRepositoryImpl implements SettingsRepository {
     final spaces = await _db.select(_db.spaces).get();
     return AppSettings(
       defaultCurrency: values['defaultCurrency'] ?? 'RUB',
-      themeMode: ThemeModeSetting.values.byName(
-        values['themeMode'] ?? 'system',
-      ),
+      themeMode:
+          ThemeModeSetting.values.asNameMap()[values['themeMode']] ??
+          ThemeModeSetting.system,
       locale: AppLanguageX.fromStorage(values['locale']).storageValue,
       activeSpaceId:
           values['activeSpaceId'] ?? (spaces.isEmpty ? null : spaces.first.id),
