@@ -82,7 +82,7 @@ class TransactionsScreen extends ConsumerWidget {
         : digitsFor(currencies, posting.currencyCode);
     final amount = posting == null
         ? l10n.commonEmptyValue
-        : '$_prefixFor(kind)${formatMinor(posting.amountMinor, posting.currencyCode, digits, locale: l10n.localeName)}';
+        : '${_prefixFor(kind)}${formatMinor(posting.amountMinor, posting.currencyCode, digits, locale: l10n.localeName)}';
     final accountNames = {
       for (final item in accounts) item.account.id: item.account.name,
     };
