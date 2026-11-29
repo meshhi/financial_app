@@ -3,10 +3,10 @@ import 'package:finance_app/features/accounts/accounts.dart';
 import 'package:finance_app/features/currencies/currencies.dart';
 import 'package:finance_app/l10n/app_localizations.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
-import 'package:go_router/go_router.dart';
 import 'package:material_ui/material_ui.dart';
 
 import '../../../app/di.dart';
+import '../../../app/navigation/back_navigation.dart';
 import '../../../core/domain/account_role.dart';
 import '../../../core/services/id_generator.dart';
 import '../../../shared/formatters/money_formatter.dart';
@@ -75,6 +75,7 @@ class _AccountEditorScreenState extends ConsumerState<AccountEditorScreen> {
 
     return AppScaffold(
       appBar: AppBar(
+        leading: const NavigationBackButton(),
         title: Text(
           widget.accountId == null
               ? l10n.accountNewTitle
@@ -220,7 +221,7 @@ class _AccountEditorScreenState extends ConsumerState<AccountEditorScreen> {
       if (mounted) showLocalizedError(context, error, l10n);
       return;
     }
-    if (mounted) context.go('/accounts');
+    if (mounted) navigateBack(context);
   }
 
   String _minorToString(BigInt minor, int digits) {

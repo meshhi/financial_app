@@ -150,11 +150,11 @@ class _HomeScreenState extends ConsumerState<HomeScreen> {
                                   onRetry: () =>
                                       ref.invalidate(accountBalancesProvider),
                                   onAddAccount: () =>
-                                      context.go('/accounts/new'),
-                                  onOpenAccount: (item) => context.go(
+                                      context.push('/accounts/new'),
+                                  onOpenAccount: (item) => context.push(
                                     '/accounts/${item.account.id}',
                                   ),
-                                  onShowAll: () => context.go('/accounts'),
+                                  onShowAll: () => context.push('/accounts'),
                                 ),
                                 const SizedBox(height: AppSpacing.section),
                                 TransactionsSection(
@@ -166,7 +166,8 @@ class _HomeScreenState extends ConsumerState<HomeScreen> {
                                       .select(value),
                                   onRetry: () =>
                                       ref.invalidate(homeTransactionsProvider),
-                                  onShowAll: () => context.go('/transactions'),
+                                  onShowAll: () =>
+                                      context.push('/transactions'),
                                   onOpen: _openTransaction,
                                   onAdd: _openAddSheet,
                                 ),
@@ -204,11 +205,11 @@ class _HomeScreenState extends ConsumerState<HomeScreen> {
   Future<void> _openAddSheet() async {
     final kind = await showAddTransactionSheet(context);
     if (kind == null || !mounted) return;
-    context.go('/transactions/new?kind=${kind.name}');
+    context.push('/transactions/new?kind=${kind.name}');
   }
 
   void _openTransaction(HomeTransactionItem item) {
-    context.go('/transactions/${item.record.id}/edit');
+    context.push('/transactions/${item.record.id}/edit');
   }
 
   void _showNoNotifications() {

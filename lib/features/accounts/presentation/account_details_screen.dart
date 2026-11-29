@@ -1,3 +1,4 @@
+import 'package:finance_app/app/navigation/back_navigation.dart';
 import 'package:finance_app/design_system/design_system.dart';
 import 'package:finance_app/features/accounts/accounts.dart';
 import 'package:finance_app/features/currencies/currencies.dart';
@@ -28,12 +29,13 @@ class AccountDetailsScreen extends ConsumerWidget {
 
     return AppScaffold(
       appBar: AppBar(
+        leading: const NavigationBackButton(),
         title: Text(l10n.accountDetailsTitle),
         actions: [
           AppIconButton(
             icon: Icons.edit_outlined,
             tooltip: l10n.accountEditTitle,
-            onPressed: () => context.go('/accounts/$accountId/edit'),
+            onPressed: () => context.push('/accounts/$accountId/edit'),
           ),
         ],
       ),
@@ -193,7 +195,7 @@ class AccountDetailsScreen extends ConsumerWidget {
             amountColor: posting.effect == PostingEffect.increase
                 ? colors.incomeText
                 : colors.expenseText,
-            onTap: () => context.go('/transactions/${record.id}/edit'),
+            onTap: () => context.push('/transactions/${record.id}/edit'),
           );
         }(),
         const SizedBox(height: AppSpacing.xs),

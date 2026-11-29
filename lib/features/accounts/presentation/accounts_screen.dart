@@ -1,3 +1,4 @@
+import 'package:finance_app/app/navigation/back_navigation.dart';
 import 'package:finance_app/design_system/design_system.dart';
 import 'package:finance_app/features/accounts/accounts.dart';
 import 'package:finance_app/features/currencies/currencies.dart';
@@ -20,10 +21,11 @@ class AccountsScreen extends ConsumerWidget {
     final currencies = ref.watch(currenciesProvider);
     final l10n = AppLocalizations.of(context);
 
-    void openNew() => context.go('/accounts/new');
+    void openNew() => context.push('/accounts/new');
 
     return AppScaffold(
       appBar: AppBar(
+        leading: const NavigationBackButton(),
         title: Text(l10n.accountsTitle),
         actions: [
           AppIconButton(
@@ -79,7 +81,7 @@ class AccountsScreen extends ConsumerWidget {
                     digitsFor(currencies, item.account.currencyCode),
                     locale: l10n.localeName,
                   ),
-                  onTap: () => context.go('/accounts/${item.account.id}'),
+                  onTap: () => context.push('/accounts/${item.account.id}'),
                 ),
                 const SizedBox(height: AppSpacing.xs),
               ],

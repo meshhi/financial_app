@@ -41,6 +41,7 @@ Future<void> _pumpEditor(
     buildRoutedScreenApp(
       child: const AccountEditorScreen(accountId: null),
       overrides: overrides,
+      initialLocation: '/accounts/new',
     ),
   );
   await tester.pumpAndSettle();

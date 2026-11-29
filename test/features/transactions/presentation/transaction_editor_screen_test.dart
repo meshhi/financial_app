@@ -110,6 +110,7 @@ Future<void> _pumpEditor(
     buildRoutedScreenApp(
       child: TransactionEditorScreen(transactionId: transactionId),
       overrides: overrides,
+      initialLocation: '/transactions/new',
     ),
   );
   await tester.pumpAndSettle();

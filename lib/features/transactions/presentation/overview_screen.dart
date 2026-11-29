@@ -1,3 +1,4 @@
+import 'package:finance_app/app/navigation/back_navigation.dart';
 import 'package:finance_app/design_system/design_system.dart';
 import 'package:finance_app/features/accounts/accounts.dart';
 import 'package:finance_app/features/currencies/currencies.dart';
@@ -18,9 +19,12 @@ class OverviewScreen extends ConsumerWidget {
     final l10n = AppLocalizations.of(context);
 
     return AppScaffold(
-      appBar: AppBar(title: Text(l10n.overviewTitle)),
+      appBar: AppBar(
+        leading: const NavigationBackButton(),
+        title: Text(l10n.overviewTitle),
+      ),
       floatingActionButton: FloatingAddButton(
-        onPressed: () => context.go('/transactions/new?kind=expense'),
+        onPressed: () => context.push('/transactions/new?kind=expense'),
       ),
       body: AppConstrainedListView(
         children: [
@@ -33,17 +37,18 @@ class OverviewScreen extends ConsumerWidget {
               AppSecondaryButton(
                 label: l10n.transactionKindIncome,
                 icon: Icons.south_west_rounded,
-                onPressed: () => context.go('/transactions/new?kind=income'),
+                onPressed: () => context.push('/transactions/new?kind=income'),
               ),
               AppSecondaryButton(
                 label: l10n.transactionKindExpense,
                 icon: Icons.north_east_rounded,
-                onPressed: () => context.go('/transactions/new?kind=expense'),
+                onPressed: () => context.push('/transactions/new?kind=expense'),
               ),
               AppSecondaryButton(
                 label: l10n.transactionKindTransfer,
                 icon: Icons.swap_horiz_rounded,
-                onPressed: () => context.go('/transactions/new?kind=transfer'),
+                onPressed: () =>
+                    context.push('/transactions/new?kind=transfer'),
               ),
             ],
           ),

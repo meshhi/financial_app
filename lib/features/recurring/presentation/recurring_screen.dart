@@ -1,3 +1,4 @@
+import 'package:finance_app/app/navigation/back_navigation.dart';
 import 'package:finance_app/design_system/design_system.dart';
 import 'package:finance_app/features/accounts/accounts.dart';
 import 'package:finance_app/features/currencies/currencies.dart';
@@ -32,6 +33,7 @@ class RecurringScreen extends ConsumerWidget {
 
     return AppScaffold(
       appBar: AppBar(
+        leading: const NavigationBackButton(),
         title: Text(l10n.recurringTitle),
         actions: [
           AppIconButton(

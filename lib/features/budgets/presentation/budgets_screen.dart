@@ -1,3 +1,4 @@
+import 'package:finance_app/app/navigation/back_navigation.dart';
 import 'package:finance_app/design_system/design_system.dart';
 import 'package:finance_app/features/categories/categories.dart';
 import 'package:finance_app/features/currencies/currencies.dart';
@@ -36,6 +37,7 @@ class BudgetsScreen extends ConsumerWidget {
 
     return AppScaffold(
       appBar: AppBar(
+        leading: const NavigationBackButton(),
         title: Text(l10n.navPlan),
         actions: [
           AppIconButton(
