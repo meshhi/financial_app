@@ -29,6 +29,16 @@ flutter analyze
 flutter test
 ```
 
+Те же проверки повторяет GitHub Actions из `.github/workflows/ci.yml`:
+
+- job `verify` пересобирает сгенерированные файлы и проверяет отсутствие diff,
+  затем выполняет проверку форматирования, анализ и тесты;
+- job `build-apk` зависит от `verify` и загружает debug APK как артефакт.
+
+Workflow запускается на `push` в любую ветку (`branches: ['**']`), на pull
+request и вручную через `workflow_dispatch`. Flutter в CI зафиксирован на версии
+`3.50.1`, а для тестов с in-memory Drift устанавливается `libsqlite3-0`.
+
 ## 2. Матрица пользовательских сценариев
 
 | Сценарий | Ключевые проверки | Покрытие |
