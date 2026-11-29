@@ -1,3 +1,4 @@
+import 'package:finance_app/app/navigation/back_navigation.dart';
 import 'package:finance_app/design_system/design_system.dart';
 import 'package:finance_app/features/accounts/accounts.dart';
 import 'package:finance_app/features/currencies/currencies.dart';
@@ -22,10 +23,13 @@ class TransactionsScreen extends ConsumerWidget {
     final accounts = ref.watch(accountBalancesProvider);
     final l10n = AppLocalizations.of(context);
 
-    void openNew() => context.go('/transactions/new?kind=expense');
+    void openNew() => context.push('/transactions/new?kind=expense');
 
     return AppScaffold(
-      appBar: AppBar(title: Text(l10n.transactionsTitle)),
+      appBar: AppBar(
+        leading: const NavigationBackButton(),
+        title: Text(l10n.transactionsTitle),
+      ),
       floatingActionButton: FloatingAddButton(onPressed: openNew),
       body: transactions.when(
         loading: () => const AppConstrainedListView(
@@ -110,7 +114,7 @@ class TransactionsScreen extends ConsumerWidget {
         TransactionKind.expense => colors.expenseText,
         TransactionKind.transfer => colors.textSecondary,
       },
-      onTap: () => context.go('/transactions/${record.id}/edit'),
+      onTap: () => context.push('/transactions/${record.id}/edit'),
     );
   }
 

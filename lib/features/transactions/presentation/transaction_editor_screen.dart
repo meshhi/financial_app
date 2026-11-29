@@ -4,11 +4,11 @@ import 'package:finance_app/features/categories/categories.dart';
 import 'package:finance_app/features/currencies/currencies.dart';
 import 'package:finance_app/l10n/app_localizations.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
-import 'package:go_router/go_router.dart';
 import 'package:intl/intl.dart';
 import 'package:material_ui/material_ui.dart';
 
 import '../../../app/di.dart';
+import '../../../app/navigation/back_navigation.dart';
 import '../../../core/domain/exchange_rate.dart';
 import '../../../core/domain/money.dart';
 import '../../../core/domain/transaction_kind.dart';
@@ -170,6 +170,7 @@ class _TransactionEditorScreenState
 
     return AppScaffold(
       appBar: AppBar(
+        leading: const NavigationBackButton(),
         title: Text(
           widget.transactionId == null
               ? l10n.transactionNewTitle
@@ -449,7 +450,7 @@ class _TransactionEditorScreenState
       if (mounted) showLocalizedError(context, error, l10n);
       return;
     }
-    if (mounted) context.go('/transactions');
+    if (mounted) navigateBack(context);
   }
 
   bool _isUnchangedEdit() {
@@ -475,7 +476,7 @@ class _TransactionEditorScreenState
       }
       return;
     }
-    if (mounted) context.go('/transactions');
+    if (mounted) navigateBack(context);
   }
 
   String _minorToString(BigInt minor, String code) {

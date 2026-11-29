@@ -71,6 +71,6 @@ class AppShell extends StatelessWidget {
   Future<void> _openAddSheet(BuildContext context) async {
     final kind = await showAddTransactionSheet(context);
     if (kind == null || !context.mounted) return;
-    context.go('/transactions/new?kind=${kind.name}');
+    context.push('/transactions/new?kind=${kind.name}');
   }
 }

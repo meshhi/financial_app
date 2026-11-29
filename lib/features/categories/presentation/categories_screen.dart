@@ -1,3 +1,4 @@
+import 'package:finance_app/app/navigation/back_navigation.dart';
 import 'package:finance_app/design_system/design_system.dart';
 import 'package:finance_app/features/categories/categories.dart';
 import 'package:finance_app/l10n/app_localizations.dart';
@@ -21,7 +22,10 @@ class CategoriesScreen extends ConsumerWidget {
     final l10n = AppLocalizations.of(context);
 
     return AppScaffold(
-      appBar: AppBar(title: Text(l10n.categoriesTitle)),
+      appBar: AppBar(
+        leading: const NavigationBackButton(),
+        title: Text(l10n.categoriesTitle),
+      ),
       floatingActionButton: FloatingAddButton(
         onPressed: () => _showAddSheet(context, ref),
       ),

@@ -1,3 +1,4 @@
+import 'package:finance_app/app/navigation/back_navigation.dart';
 import 'package:finance_app/design_system/design_system.dart';
 import 'package:finance_app/features/currencies/currencies.dart';
 import 'package:finance_app/features/home/home.dart';
@@ -24,7 +25,10 @@ class AnalyticsScreen extends ConsumerWidget {
     final breakdown = ref.watch(reportExpensesProvider);
 
     return AppScaffold(
-      appBar: AppBar(title: Text(l10n.navReport)),
+      appBar: AppBar(
+        leading: const NavigationBackButton(),
+        title: Text(l10n.navReport),
+      ),
       body: AppConstrainedListView(
         children: [
           Row(
