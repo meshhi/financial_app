@@ -80,6 +80,12 @@ void main() {
     expect(find.text('Кафе'), findsOneWidget);
     expect(find.text('150,00 RUB'), findsWidgets);
     expect(find.text('Без курса: 1 запись'), findsOneWidget);
+    expect(
+      find.byWidgetPredicate(
+        (widget) => widget is AppBar && widget.leading == null,
+      ),
+      findsOneWidget,
+    );
   });
 
   testWidgets('Report показывает пустое состояние', (tester) async {

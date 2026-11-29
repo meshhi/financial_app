@@ -170,7 +170,7 @@ class _TransactionEditorScreenState
 
     return AppScaffold(
       appBar: AppBar(
-        leading: const NavigationBackButton(),
+        leading: navigationBackLeading(context),
         title: Text(
           widget.transactionId == null
               ? l10n.transactionNewTitle

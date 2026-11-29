@@ -20,7 +20,7 @@ class OverviewScreen extends ConsumerWidget {
 
     return AppScaffold(
       appBar: AppBar(
-        leading: const NavigationBackButton(),
+        leading: navigationBackLeading(context),
         title: Text(l10n.overviewTitle),
       ),
       floatingActionButton: FloatingAddButton(

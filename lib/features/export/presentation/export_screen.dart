@@ -27,7 +27,7 @@ class _ExportScreenState extends ConsumerState<ExportScreen> {
     final result = _result;
     return AppScaffold(
       appBar: AppBar(
-        leading: const NavigationBackButton(),
+        leading: navigationBackLeading(context),
         title: Text(l10n.exportTitle),
         actions: [
           if (result != null)

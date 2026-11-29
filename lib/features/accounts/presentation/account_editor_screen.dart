@@ -75,7 +75,7 @@ class _AccountEditorScreenState extends ConsumerState<AccountEditorScreen> {
 
     return AppScaffold(
       appBar: AppBar(
-        leading: const NavigationBackButton(),
+        leading: navigationBackLeading(context),
         title: Text(
           widget.accountId == null
               ? l10n.accountNewTitle

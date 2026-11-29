@@ -29,7 +29,7 @@ class _Screen extends StatelessWidget {
   Widget build(BuildContext context) {
     return Scaffold(
       appBar: AppBar(
-        leading: showBackButton ? const NavigationBackButton() : null,
+        leading: showBackButton ? navigationBackLeading(context) : null,
         title: Text(label),
       ),
       body: Center(child: Text('body:$label')),
@@ -197,8 +197,15 @@ void main() {
     await tester.pumpAndSettle();
 
     expect(router.canPop(), isFalse);
-    expect(find.byType(NavigationBackButton), findsOneWidget);
+    expect(find.byType(NavigationBackButton), findsNothing);
     expect(find.byType(AppBackButton), findsNothing);
+    expect(
+      find.byWidgetPredicate(
+        (widget) => widget is AppBar && widget.leading == null,
+      ),
+      findsOneWidget,
+    );
+    expect(tester.getTopLeft(find.text('plan')).dx, lessThan(40));
     expect(tester.takeException(), isNull);
   });
 }

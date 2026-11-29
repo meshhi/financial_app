@@ -37,7 +37,7 @@ class BudgetsScreen extends ConsumerWidget {
 
     return AppScaffold(
       appBar: AppBar(
-        leading: const NavigationBackButton(),
+        leading: navigationBackLeading(context),
         title: Text(l10n.navPlan),
         actions: [
           AppIconButton(
