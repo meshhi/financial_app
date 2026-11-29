@@ -40,23 +40,30 @@ void navigateBack(BuildContext context) {
   if (target != null) router.go(target);
 }
 
+/// Возвращает `leading` для `AppBar` только там, где есть куда идти назад.
+///
+/// Важно вернуть именно `null`, а не пустой виджет: непустой `leading`
+/// занимает место в `AppBar` и оставляет пустой отступ перед заголовком
+/// на корневых вкладках.
+Widget? navigationBackLeading(BuildContext context) {
+  final router = GoRouter.maybeOf(context);
+  if (router == null) return null;
+  if (router.canPop()) return const NavigationBackButton();
+
+  final path = router.routerDelegate.currentConfiguration.uri.path;
+  if (fallbackPathFor(path) == null) return null;
+  return const NavigationBackButton();
+}
+
 /// Стрелка назад в заголовке вложенного экрана.
 ///
-/// На корневых вкладках (`/`, `/report`, `/plan`, `/settings`) хелпер
-/// возвращает `null`, поэтому кнопка не отображается.
+/// Видимость определяется через [navigationBackLeading], поэтому в обычных
+/// экранах этот виджет создается только когда возврат действительно возможен.
 class NavigationBackButton extends StatelessWidget {
   const NavigationBackButton({super.key});
 
   @override
   Widget build(BuildContext context) {
-    final router = GoRouter.maybeOf(context);
-    if (router == null) return const SizedBox.shrink();
-
-    final target = fallbackPathFor(
-      router.routerDelegate.currentConfiguration.uri.path,
-    );
-    if (!router.canPop() && target == null) return const SizedBox.shrink();
-
     return AppBackButton(onPressed: () => navigateBack(context));
   }
 }

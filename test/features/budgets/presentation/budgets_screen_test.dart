@@ -95,6 +95,12 @@ void main() {
     expect(find.text('100,00 RUB'), findsWidgets);
     expect(find.text('80,00 RUB'), findsWidgets);
     expect(find.text('20,00 RUB'), findsOneWidget);
+    expect(
+      find.byWidgetPredicate(
+        (widget) => widget is AppBar && widget.leading == null,
+      ),
+      findsOneWidget,
+    );
   });
 
   testWidgets('Plan показывает пустое состояние', (tester) async {
