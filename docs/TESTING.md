@@ -21,7 +21,7 @@
 - Локализованные сообщения проверяются в `ru`; ключи добавляются в оба ARB,
   сгенерированные файлы не редактируются вручную.
 
-Обязательные команды после изменений:
+Обязательные локальные команды после изменений:
 
 ```bash
 dart format .
@@ -29,11 +29,18 @@ flutter analyze
 flutter test
 ```
 
+Если менялись зависимости или затронуты генераторы, дополнительно выполняются
+`flutter pub get`, `dart run build_runner build` и `flutter gen-l10n`.
+
 Те же проверки повторяет GitHub Actions из `.github/workflows/ci.yml`:
 
-- job `verify` пересобирает сгенерированные файлы и проверяет отсутствие diff,
-  затем выполняет проверку форматирования, анализ и тесты;
-- job `build-apk` зависит от `verify` и загружает debug APK как артефакт.
+- job `verify` выполняет `flutter pub get`, пересобирает сгенерированные файлы
+  (`dart run build_runner build`, `flutter gen-l10n`) и проверяет отсутствие diff
+  командой `git diff --exit-code -- ':(glob)lib/**/*.g.dart' lib/l10n`;
+- затем выполняется `dart format --output=none --set-exit-if-changed .`,
+  `flutter analyze` и `flutter test`;
+- job `build-apk` зависит от `verify`, собирает debug APK и загружает его как
+  артефакт.
 
 Workflow запускается на `push` в любую ветку (`branches: ['**']`), на pull
 request и вручную через `workflow_dispatch`. Flutter в CI зафиксирован на версии
