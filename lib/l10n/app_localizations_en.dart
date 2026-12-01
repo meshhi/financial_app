@@ -561,6 +561,23 @@ class AppLocalizationsEn extends AppLocalizations {
   String get reportExpensesError => 'Could not load expenses by category';
 
   @override
+  String get reportDynamicsTitle => 'Dynamics';
+
+  @override
+  String get reportExpensesStructureTitle => 'Expenses structure';
+
+  @override
+  String get reportDynamicsError => 'Could not build dynamics';
+
+  @override
+  String get reportNetFlow => 'Net flow';
+
+  @override
+  String reportDynamicsSemantics(String period) {
+    return 'Income and expense dynamics for $period';
+  }
+
+  @override
   String get reportSummaryError => 'Could not calculate the period summary';
 
   @override

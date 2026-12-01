@@ -266,6 +266,16 @@
   "reportCategoriesTitle": "Expenses by category",
   "reportNoExpenses": "No expenses for the selected period",
   "reportExpensesError": "Could not load expenses by category",
+  "reportDynamicsTitle": "Dynamics",
+  "reportExpensesStructureTitle": "Expenses structure",
+  "reportDynamicsError": "Could not build dynamics",
+  "reportNetFlow": "Net flow",
+  "reportDynamicsSemantics": "Income and expense dynamics for {period}",
+  "@reportDynamicsSemantics": {
+    "placeholders": {
+      "period": { "type": "String" }
+    }
+  },
   "reportSummaryError": "Could not calculate the period summary",
 
   "exportTitle": "Export data",

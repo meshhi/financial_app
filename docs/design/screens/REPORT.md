@@ -21,6 +21,8 @@ AppScaffold
   Заголовок «Report» + AppPeriodSelector
   Сводка периода
     Income | Expenses | Net
+  Динамика (AppChart: line/area/bar)
+  Структура расходов (AppChart: donut)
   Расходы по категориям
     список с AppProgressBar и MoneyAmount
   Состояния: skeleton / empty / inline error
@@ -54,9 +56,6 @@ AppScaffold
 
 ## 5. Отложено
 
-- Блок «Динамика» в Report — отдельная задача под конкретный продуктовый
-  график. Набор графиков (`AppChart`, `ChartLegend`) уже доступен в
-  дизайн-системе (`docs/design/CHARTS.md`), но Report его пока не использует.
 - История изменений категорий и сравнение периодов не входят в MVP.
 
 ## 6. Ограничения

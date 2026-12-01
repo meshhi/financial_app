@@ -267,6 +267,16 @@
   "reportNoExpenses": "Нет расходов за выбранный период",
   "reportExpensesError": "Не удалось загрузить расходы по категориям",
   "reportSummaryError": "Не удалось рассчитать сводку за период",
+  "reportDynamicsTitle": "Динамика",
+  "reportExpensesStructureTitle": "Структура расходов",
+  "reportDynamicsError": "Не удалось построить динамику",
+  "reportNetFlow": "Чистый поток",
+  "reportDynamicsSemantics": "Динамика доходов и расходов за {period}",
+  "@reportDynamicsSemantics": {
+    "placeholders": {
+      "period": { "type": "String" }
+    }
+  },
 
   "exportTitle": "Экспорт данных",
   "exportShowCsvTooltip": "Показать CSV",

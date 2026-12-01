@@ -38,6 +38,7 @@ List<Override> _overrides({
                   const ExpenseBreakdown(categories: [], unconvertedCount: 0),
             ),
     ),
+    reportDynamicsProvider.overrideWith((ref) => Future.value(const [])),
   ];
 }
 
@@ -45,7 +46,7 @@ Future<void> _pumpReport(
   WidgetTester tester, {
   required List<Override> overrides,
 }) async {
-  await tester.binding.setSurfaceSize(const Size(390, 844));
+  await tester.binding.setSurfaceSize(const Size(390, 1400));
   addTearDown(() => tester.binding.setSurfaceSize(null));
   await tester.pumpWidget(
     buildScreenApp(child: const AnalyticsScreen(), overrides: overrides),
@@ -112,7 +113,7 @@ void main() {
 
     expect(
       find.text('Не удалось загрузить расходы по категориям'),
-      findsOneWidget,
+      findsWidgets,
     );
   });
 }

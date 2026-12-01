@@ -573,6 +573,23 @@ class AppLocalizationsRu extends AppLocalizations {
       'Не удалось загрузить расходы по категориям';
 
   @override
+  String get reportDynamicsTitle => 'Динамика';
+
+  @override
+  String get reportExpensesStructureTitle => 'Структура расходов';
+
+  @override
+  String get reportDynamicsError => 'Не удалось построить динамику';
+
+  @override
+  String get reportNetFlow => 'Чистый поток';
+
+  @override
+  String reportDynamicsSemantics(String period) {
+    return 'Динамика доходов и расходов за $period';
+  }
+
+  @override
   String get reportSummaryError => 'Не удалось рассчитать сводку за период';
 
   @override

@@ -1082,6 +1082,36 @@ abstract class AppLocalizations {
   /// **'Could not load expenses by category'**
   String get reportExpensesError;
 
+  /// No description provided for @reportDynamicsTitle.
+  ///
+  /// In en, this message translates to:
+  /// **'Dynamics'**
+  String get reportDynamicsTitle;
+
+  /// No description provided for @reportExpensesStructureTitle.
+  ///
+  /// In en, this message translates to:
+  /// **'Expenses structure'**
+  String get reportExpensesStructureTitle;
+
+  /// No description provided for @reportDynamicsError.
+  ///
+  /// In en, this message translates to:
+  /// **'Could not build dynamics'**
+  String get reportDynamicsError;
+
+  /// No description provided for @reportNetFlow.
+  ///
+  /// In en, this message translates to:
+  /// **'Net flow'**
+  String get reportNetFlow;
+
+  /// No description provided for @reportDynamicsSemantics.
+  ///
+  /// In en, this message translates to:
+  /// **'Income and expense dynamics for {period}'**
+  String reportDynamicsSemantics(String period);
+
   /// No description provided for @reportSummaryError.
   ///
   /// In en, this message translates to:
