@@ -321,5 +321,100 @@
   "errorFinancialSpaceMissing": "Финансовое пространство не создано",
   "errorAmountPositive": "Сумма должна быть больше нуля",
   "errorBudgetPeriodInvalid": "Некорректный период бюджета",
-  "errorBudgetNotFound": "Бюджет не найден"
+  "errorBudgetNotFound": "Бюджет не найден",
+
+  "chartEmptyTitle": "Нет данных для графика",
+  "chartEmptyMessage": "За выбранный период нечего показать.",
+  "chartNotApplicableTitle": "График недоступен",
+  "chartNotApplicableMessage": "Для этого периода график не применяется.",
+  "chartErrorTitle": "Не удалось построить график",
+  "chartInvalidData": "Данные графика некорректны",
+  "chartDonutNegativeValue": "Donut не поддерживает отрицательные значения",
+  "chartDonutMultipleSeries": "Donut показывает одну серию",
+  "chartBarSeriesLengthMismatch": "Серии Bar должны содержать одинаковое число категорий",
+  "chartLoadingSemantics": "Загрузка графика",
+  "chartAxisAbbreviated": "{value} {suffix}",
+  "@chartAxisAbbreviated": {
+    "placeholders": {
+      "value": { "type": "String" },
+      "suffix": { "type": "String" }
+    }
+  },
+  "chartAxisSuffixThousand": "тыс.",
+  "chartAxisSuffixMillion": "млн",
+  "chartAxisSuffixBillion": "млрд",
+  "chartLegendLabel": "{label} · {currency}",
+  "@chartLegendLabel": {
+    "placeholders": {
+      "label": { "type": "String" },
+      "currency": { "type": "String" }
+    }
+  },
+  "chartTooltipPoint": "{point}: {amount}",
+  "@chartTooltipPoint": {
+    "placeholders": {
+      "point": { "type": "String" },
+      "amount": { "type": "String" }
+    }
+  },
+  "chartTooltipSeries": "{series}: {amount}",
+  "@chartTooltipSeries": {
+    "placeholders": {
+      "series": { "type": "String" },
+      "amount": { "type": "String" }
+    }
+  },
+  "chartTooltipSeriesPoint": "{series} · {point}: {amount}",
+  "@chartTooltipSeriesPoint": {
+    "placeholders": {
+      "series": { "type": "String" },
+      "point": { "type": "String" },
+      "amount": { "type": "String" }
+    }
+  },
+  "chartDonutTotal": "Всего: {amount}",
+  "@chartDonutTotal": {
+    "placeholders": {
+      "amount": { "type": "String" }
+    }
+  },
+  "chartSemanticsLabel": "График: {type}. {coverage}. {values}",
+  "@chartSemanticsLabel": {
+    "placeholders": {
+      "type": { "type": "String" },
+      "coverage": { "type": "String" },
+      "values": { "type": "String" }
+    }
+  },
+  "chartSemanticsCoverage": "с {first} по {last}",
+  "@chartSemanticsCoverage": {
+    "placeholders": {
+      "first": { "type": "String" },
+      "last": { "type": "String" }
+    }
+  },
+  "chartSemanticsValue": "{series}, {point}: {amount}",
+  "@chartSemanticsValue": {
+    "placeholders": {
+      "series": { "type": "String" },
+      "point": { "type": "String" },
+      "amount": { "type": "String" }
+    }
+  },
+  "chartSemanticsPoint": "Точка {index}",
+  "@chartSemanticsPoint": {
+    "placeholders": {
+      "index": { "type": "int" }
+    }
+  },
+  "chartSemanticsPointCount": "{count, plural, =1{1 точка} few{{count} точки} many{{count} точек} other{{count} точки}}",
+  "@chartSemanticsPointCount": {
+    "placeholders": {
+      "count": { "type": "int" }
+    }
+  },
+  "chartTypeLine": "линейный",
+  "chartTypeBar": "столбчатый",
+  "chartTypeDonut": "кольцевой",
+  "chartTypeArea": "площадной"
 }

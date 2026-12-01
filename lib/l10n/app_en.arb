@@ -321,5 +321,100 @@
   "errorFinancialSpaceMissing": "Financial space is not created",
   "errorAmountPositive": "Amount must be greater than zero",
   "errorBudgetPeriodInvalid": "Invalid budget period",
-  "errorBudgetNotFound": "Budget not found"
+  "errorBudgetNotFound": "Budget not found",
+
+  "chartEmptyTitle": "No data for the chart",
+  "chartEmptyMessage": "There is nothing to show for the selected period.",
+  "chartNotApplicableTitle": "Chart unavailable",
+  "chartNotApplicableMessage": "This chart does not apply to the selected period.",
+  "chartErrorTitle": "Could not build the chart",
+  "chartInvalidData": "Chart data is invalid",
+  "chartDonutNegativeValue": "The donut chart does not support negative values",
+  "chartDonutMultipleSeries": "The donut chart shows a single series",
+  "chartBarSeriesLengthMismatch": "Bar series must have the same number of categories",
+  "chartLoadingSemantics": "Loading the chart",
+  "chartAxisAbbreviated": "{value}{suffix}",
+  "@chartAxisAbbreviated": {
+    "placeholders": {
+      "value": { "type": "String" },
+      "suffix": { "type": "String" }
+    }
+  },
+  "chartAxisSuffixThousand": "K",
+  "chartAxisSuffixMillion": "M",
+  "chartAxisSuffixBillion": "B",
+  "chartLegendLabel": "{label} · {currency}",
+  "@chartLegendLabel": {
+    "placeholders": {
+      "label": { "type": "String" },
+      "currency": { "type": "String" }
+    }
+  },
+  "chartTooltipPoint": "{point}: {amount}",
+  "@chartTooltipPoint": {
+    "placeholders": {
+      "point": { "type": "String" },
+      "amount": { "type": "String" }
+    }
+  },
+  "chartTooltipSeries": "{series}: {amount}",
+  "@chartTooltipSeries": {
+    "placeholders": {
+      "series": { "type": "String" },
+      "amount": { "type": "String" }
+    }
+  },
+  "chartTooltipSeriesPoint": "{series} · {point}: {amount}",
+  "@chartTooltipSeriesPoint": {
+    "placeholders": {
+      "series": { "type": "String" },
+      "point": { "type": "String" },
+      "amount": { "type": "String" }
+    }
+  },
+  "chartDonutTotal": "Total: {amount}",
+  "@chartDonutTotal": {
+    "placeholders": {
+      "amount": { "type": "String" }
+    }
+  },
+  "chartSemanticsLabel": "Chart: {type}. {coverage}. {values}",
+  "@chartSemanticsLabel": {
+    "placeholders": {
+      "type": { "type": "String" },
+      "coverage": { "type": "String" },
+      "values": { "type": "String" }
+    }
+  },
+  "chartSemanticsCoverage": "from {first} to {last}",
+  "@chartSemanticsCoverage": {
+    "placeholders": {
+      "first": { "type": "String" },
+      "last": { "type": "String" }
+    }
+  },
+  "chartSemanticsValue": "{series}, {point}: {amount}",
+  "@chartSemanticsValue": {
+    "placeholders": {
+      "series": { "type": "String" },
+      "point": { "type": "String" },
+      "amount": { "type": "String" }
+    }
+  },
+  "chartSemanticsPoint": "Point {index}",
+  "@chartSemanticsPoint": {
+    "placeholders": {
+      "index": { "type": "int" }
+    }
+  },
+  "chartSemanticsPointCount": "{count, plural, =1{1 point} other{{count} points}}",
+  "@chartSemanticsPointCount": {
+    "placeholders": {
+      "count": { "type": "int" }
+    }
+  },
+  "chartTypeLine": "line",
+  "chartTypeBar": "bar",
+  "chartTypeDonut": "donut",
+  "chartTypeArea": "area"
 }

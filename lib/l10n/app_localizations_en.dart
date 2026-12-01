@@ -677,4 +677,121 @@ class AppLocalizationsEn extends AppLocalizations {
 
   @override
   String get errorBudgetNotFound => 'Budget not found';
+
+  @override
+  String get chartEmptyTitle => 'No data for the chart';
+
+  @override
+  String get chartEmptyMessage =>
+      'There is nothing to show for the selected period.';
+
+  @override
+  String get chartNotApplicableTitle => 'Chart unavailable';
+
+  @override
+  String get chartNotApplicableMessage =>
+      'This chart does not apply to the selected period.';
+
+  @override
+  String get chartErrorTitle => 'Could not build the chart';
+
+  @override
+  String get chartInvalidData => 'Chart data is invalid';
+
+  @override
+  String get chartDonutNegativeValue =>
+      'The donut chart does not support negative values';
+
+  @override
+  String get chartDonutMultipleSeries =>
+      'The donut chart shows a single series';
+
+  @override
+  String get chartBarSeriesLengthMismatch =>
+      'Bar series must have the same number of categories';
+
+  @override
+  String get chartLoadingSemantics => 'Loading the chart';
+
+  @override
+  String chartAxisAbbreviated(String value, String suffix) {
+    return '$value$suffix';
+  }
+
+  @override
+  String get chartAxisSuffixThousand => 'K';
+
+  @override
+  String get chartAxisSuffixMillion => 'M';
+
+  @override
+  String get chartAxisSuffixBillion => 'B';
+
+  @override
+  String chartLegendLabel(String label, String currency) {
+    return '$label · $currency';
+  }
+
+  @override
+  String chartTooltipPoint(String point, String amount) {
+    return '$point: $amount';
+  }
+
+  @override
+  String chartTooltipSeries(String series, String amount) {
+    return '$series: $amount';
+  }
+
+  @override
+  String chartTooltipSeriesPoint(String series, String point, String amount) {
+    return '$series · $point: $amount';
+  }
+
+  @override
+  String chartDonutTotal(String amount) {
+    return 'Total: $amount';
+  }
+
+  @override
+  String chartSemanticsLabel(String type, String coverage, String values) {
+    return 'Chart: $type. $coverage. $values';
+  }
+
+  @override
+  String chartSemanticsCoverage(String first, String last) {
+    return 'from $first to $last';
+  }
+
+  @override
+  String chartSemanticsValue(String series, String point, String amount) {
+    return '$series, $point: $amount';
+  }
+
+  @override
+  String chartSemanticsPoint(int index) {
+    return 'Point $index';
+  }
+
+  @override
+  String chartSemanticsPointCount(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: '$count points',
+      one: '1 point',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String get chartTypeLine => 'line';
+
+  @override
+  String get chartTypeBar => 'bar';
+
+  @override
+  String get chartTypeDonut => 'donut';
+
+  @override
+  String get chartTypeArea => 'area';
 }

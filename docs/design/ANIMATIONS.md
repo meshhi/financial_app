@@ -18,6 +18,7 @@
 | Раскрытие секции | 240 мс | `easeOutCubic` | `expandable_account_section.dart` |
 | Offline-индикатор | 220 мс | `easeOut` | `app_offline_indicator.dart` |
 | Bottom Sheet | системная | — | `showModalBottomSheet` |
+| Появление и смена данных графика | 200 мс | `easeOut` | `design_system/charts/chart_style.dart` |
 | Фон Hero | 18 с, туда-обратно | линейно | `home_hero.dart` |
 
 ## 3. Hero
@@ -72,3 +73,6 @@ Skeleton-блоки статичны. Причина: бесконечная shi
 - Гироскоп/акселерометр не используется: пакет `sensors_plus` не добавлялся.
 - Анимации списков (staggered, implicit reorder) не внедрены: списки Home
   обновляются потоком и не требуют постановочных эффектов.
+- Графики анимируют только появление и смену данных. При
+  `MediaQuery.disableAnimationsOf(context) == true` длительность равна нулю;
+  выделение и tooltip не анимируются.

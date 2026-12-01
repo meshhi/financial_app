@@ -36,6 +36,8 @@ lib/design_system/
     app_theme.dart            AppTheme.light / AppTheme.dark
   components/
     ...                       общие и финансовые компоненты
+  charts/
+    ...                       AppChart, ChartLegend и внутренние адаптеры
 ```
 
 Правило импорта: экран подключает один файл.
@@ -86,6 +88,7 @@ import '../../design_system/design_system.dart';
 - Финансы: `MoneyAmount`, `BalanceHeader`, `IncomeExpenseSummaryCard`,
   `AccountCard`, `ExpandableAccountSection`, `TransactionListItem`,
   `CategoryIcon`, `AppProgressBar`, `AppCircularProgress`, `AppInsightBanner`.
+- Графики: `AppChart`, `ChartLegend` (`CHARTS.md`).
 
 Подробные контракты — в `COMPONENTS.md`.
 
@@ -97,3 +100,6 @@ import '../../design_system/design_system.dart';
 - Компоненты не форматируют даты и не группируют операции: это работа экрана.
 - `AppInsightBanner` и `AppOfflineIndicator` реализованы, но не подключены к
   Home, пока нет реального источника данных.
+- `package:fl_chart` импортируется только внутри набора графиков
+  (`lib/design_system/charts/internal/`); снаружи доступны `AppChart`,
+  `ChartLegend`, модели и состояния. Ограничение закреплено тестом.

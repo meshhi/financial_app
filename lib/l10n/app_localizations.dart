@@ -1279,6 +1279,174 @@ abstract class AppLocalizations {
   /// In en, this message translates to:
   /// **'Budget not found'**
   String get errorBudgetNotFound;
+
+  /// No description provided for @chartEmptyTitle.
+  ///
+  /// In en, this message translates to:
+  /// **'No data for the chart'**
+  String get chartEmptyTitle;
+
+  /// No description provided for @chartEmptyMessage.
+  ///
+  /// In en, this message translates to:
+  /// **'There is nothing to show for the selected period.'**
+  String get chartEmptyMessage;
+
+  /// No description provided for @chartNotApplicableTitle.
+  ///
+  /// In en, this message translates to:
+  /// **'Chart unavailable'**
+  String get chartNotApplicableTitle;
+
+  /// No description provided for @chartNotApplicableMessage.
+  ///
+  /// In en, this message translates to:
+  /// **'This chart does not apply to the selected period.'**
+  String get chartNotApplicableMessage;
+
+  /// No description provided for @chartErrorTitle.
+  ///
+  /// In en, this message translates to:
+  /// **'Could not build the chart'**
+  String get chartErrorTitle;
+
+  /// No description provided for @chartInvalidData.
+  ///
+  /// In en, this message translates to:
+  /// **'Chart data is invalid'**
+  String get chartInvalidData;
+
+  /// No description provided for @chartDonutNegativeValue.
+  ///
+  /// In en, this message translates to:
+  /// **'The donut chart does not support negative values'**
+  String get chartDonutNegativeValue;
+
+  /// No description provided for @chartDonutMultipleSeries.
+  ///
+  /// In en, this message translates to:
+  /// **'The donut chart shows a single series'**
+  String get chartDonutMultipleSeries;
+
+  /// No description provided for @chartBarSeriesLengthMismatch.
+  ///
+  /// In en, this message translates to:
+  /// **'Bar series must have the same number of categories'**
+  String get chartBarSeriesLengthMismatch;
+
+  /// No description provided for @chartLoadingSemantics.
+  ///
+  /// In en, this message translates to:
+  /// **'Loading the chart'**
+  String get chartLoadingSemantics;
+
+  /// No description provided for @chartAxisAbbreviated.
+  ///
+  /// In en, this message translates to:
+  /// **'{value}{suffix}'**
+  String chartAxisAbbreviated(String value, String suffix);
+
+  /// No description provided for @chartAxisSuffixThousand.
+  ///
+  /// In en, this message translates to:
+  /// **'K'**
+  String get chartAxisSuffixThousand;
+
+  /// No description provided for @chartAxisSuffixMillion.
+  ///
+  /// In en, this message translates to:
+  /// **'M'**
+  String get chartAxisSuffixMillion;
+
+  /// No description provided for @chartAxisSuffixBillion.
+  ///
+  /// In en, this message translates to:
+  /// **'B'**
+  String get chartAxisSuffixBillion;
+
+  /// No description provided for @chartLegendLabel.
+  ///
+  /// In en, this message translates to:
+  /// **'{label} · {currency}'**
+  String chartLegendLabel(String label, String currency);
+
+  /// No description provided for @chartTooltipPoint.
+  ///
+  /// In en, this message translates to:
+  /// **'{point}: {amount}'**
+  String chartTooltipPoint(String point, String amount);
+
+  /// No description provided for @chartTooltipSeries.
+  ///
+  /// In en, this message translates to:
+  /// **'{series}: {amount}'**
+  String chartTooltipSeries(String series, String amount);
+
+  /// No description provided for @chartTooltipSeriesPoint.
+  ///
+  /// In en, this message translates to:
+  /// **'{series} · {point}: {amount}'**
+  String chartTooltipSeriesPoint(String series, String point, String amount);
+
+  /// No description provided for @chartDonutTotal.
+  ///
+  /// In en, this message translates to:
+  /// **'Total: {amount}'**
+  String chartDonutTotal(String amount);
+
+  /// No description provided for @chartSemanticsLabel.
+  ///
+  /// In en, this message translates to:
+  /// **'Chart: {type}. {coverage}. {values}'**
+  String chartSemanticsLabel(String type, String coverage, String values);
+
+  /// No description provided for @chartSemanticsCoverage.
+  ///
+  /// In en, this message translates to:
+  /// **'from {first} to {last}'**
+  String chartSemanticsCoverage(String first, String last);
+
+  /// No description provided for @chartSemanticsValue.
+  ///
+  /// In en, this message translates to:
+  /// **'{series}, {point}: {amount}'**
+  String chartSemanticsValue(String series, String point, String amount);
+
+  /// No description provided for @chartSemanticsPoint.
+  ///
+  /// In en, this message translates to:
+  /// **'Point {index}'**
+  String chartSemanticsPoint(int index);
+
+  /// No description provided for @chartSemanticsPointCount.
+  ///
+  /// In en, this message translates to:
+  /// **'{count, plural, =1{1 point} other{{count} points}}'**
+  String chartSemanticsPointCount(int count);
+
+  /// No description provided for @chartTypeLine.
+  ///
+  /// In en, this message translates to:
+  /// **'line'**
+  String get chartTypeLine;
+
+  /// No description provided for @chartTypeBar.
+  ///
+  /// In en, this message translates to:
+  /// **'bar'**
+  String get chartTypeBar;
+
+  /// No description provided for @chartTypeDonut.
+  ///
+  /// In en, this message translates to:
+  /// **'donut'**
+  String get chartTypeDonut;
+
+  /// No description provided for @chartTypeArea.
+  ///
+  /// In en, this message translates to:
+  /// **'area'**
+  String get chartTypeArea;
 }
 
 class _AppLocalizationsDelegate

@@ -1,6 +1,10 @@
 /// Публичный API дизайн-системы.
 library;
 
+export 'charts/app_chart.dart';
+export 'charts/chart_legend.dart';
+export 'charts/chart_models.dart';
+export 'charts/chart_state.dart';
 export 'components/account_card.dart';
 export 'components/app_bottom_navigation.dart';
 export 'components/app_bottom_sheet.dart';
